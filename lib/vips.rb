@@ -29,6 +29,8 @@ module FFI
       "lib#{name}-#{abi_number}.dll"
     elsif Platform.mac?
       "#{name}.#{abi_number}"
+    elsif Platform.is_os("openbsd")
+      "lib#{name}.so"
     else
       "#{name}.so.#{abi_number}"
     end
