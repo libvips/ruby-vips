@@ -8,6 +8,7 @@
 * release the GVL during `Region#fetch` [janko]
 * fix SourceCustom error on EOF [janko]
 * trim gem size [corsonknowles]
+* try to catch and warn about ffi startup failures [paulschreiber] 
 
 ## Version 2.3.0 (2025-12-10)
 
