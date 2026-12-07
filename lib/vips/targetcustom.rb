@@ -47,7 +47,7 @@ module Vips
       pointer = Vips.vips_target_custom_new
       raise Vips::Error if pointer.null?
 
-      super pointer
+      super(pointer)
     end
 
     # The block is executed to write data to the source. The interface is
@@ -81,7 +81,7 @@ module Vips
       if Vips.at_least_libvips?(8, 13)
         signal_connect "read" do |buf, len|
           chunk = block.call len
-          return 0 if chunk.nil?
+          next 0 if chunk.nil?
           bytes_read = chunk.bytesize
           buf.put_bytes(0, chunk, 0, bytes_read)
           chunk.clear
@@ -111,7 +111,7 @@ module Vips
     end
 
     # The block is executed at the end of write. It should do any necessary
-    # finishing action, such as closing a file, and return 0 on sucess and -1
+    # finishing action, such as closing a file, and return 0 on success and -1
     # on error
     #
     # @yieldreturn [Integer] 0 on sucess, or -1 on error

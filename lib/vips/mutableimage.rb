@@ -12,6 +12,7 @@ module Vips
   # {Vips::Image#mutate}.
   class MutableImage < Vips::Object
     extend Forwardable
+
     alias_method :parent_get_typeof, :get_typeof
     def_instance_delegators :@image, :width, :height, :bands, :format,
       :interpretation, :filename, :xoffset, :yoffset, :xres, :yres, :size,
@@ -58,7 +59,7 @@ module Vips
       # See also the comment on set_type! before changing this.
       pointer = copy_image.ptr
       ::GObject.g_object_ref pointer
-      super pointer
+      super(pointer)
 
       # and save the copy ready for when we finish mutating
       @image = copy_image

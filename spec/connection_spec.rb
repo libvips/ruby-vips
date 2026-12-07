@@ -67,7 +67,9 @@ RSpec.describe Vips::Target, version: [8, 9] do
 
   it "can't create a target to a bad filename" do
     expect {
-      Vips::Target.new_to_file "/banana/monkey"
+      target = Vips::Target.new_to_file "/banana/monkey"
+      image = Vips::Image.black 1, 1
+      image.write_to_target(target, "")
     }.to raise_exception(Vips::Error)
   end
 
@@ -125,6 +127,17 @@ RSpec.describe Vips::SourceCustom, version: [8, 9] do
     expect(image.avg).to eq(real.avg)
   end
 
+  it "doesn't print anything when on_read reaches the end" do
+    file = File.open simg("alpha.png"), "rb"
+    source = Vips::SourceCustom.new
+    source.on_read { |length| file.read length }
+
+    expect {
+      image = Vips::Image.new_from_source source, ""
+      image.avg
+    }.not_to output.to_stdout
+  end
+
   it "on_seek is optional" do
     file = File.open simg("wagon.jpg"), "rb"
     source = Vips::SourceCustom.new
@@ -144,13 +157,36 @@ RSpec.describe Vips::SourceCustom, version: [8, 9] do
 
     expect(target)
   end
+end
+
+RSpec.describe Vips::TargetCustom, version: [8, 14] do
+  # libvips before 8.14 had a broken on_end, so close ourselves 
+  it "can write an image to a custom target with explicit close" do
+    filename = timg("x5.png")
+    file = File.open filename, "wb"
+    target = Vips::TargetCustom.new
+    target.on_write { |chunk| file.write(chunk) }
+
+    image = Vips::Image.new_from_file simg("wagon.jpg")
+    image.write_to_target target, ".png"
+    file.close
+
+    image = Vips::Image.new_from_file filename
+    real = Vips::Image.new_from_file simg("wagon.jpg")
+    expect(image)
+    expect(image.width).to eq(real.width)
+    expect(image.height).to eq(real.height)
+    expect(image.bands).to eq(real.bands)
+    expect(image.avg).to eq(real.avg)
+  end
 
   it "can write an image to a custom target" do
     filename = timg("x5.png")
     file = File.open filename, "wb"
     target = Vips::TargetCustom.new
     target.on_write { |chunk| file.write(chunk) }
-    target.on_end { file.close }
+    target.on_end { file.close; 0 }
+
     image = Vips::Image.new_from_file simg("wagon.jpg")
     image.write_to_target target, ".png"
 
@@ -162,9 +198,7 @@ RSpec.describe Vips::SourceCustom, version: [8, 9] do
     expect(image.bands).to eq(real.bands)
     expect(image.avg).to eq(real.avg)
   end
-end
 
-RSpec.describe Vips::TargetCustom, version: [8, 13] do
   it "can write to a custom target as TIFF" do
     filename = timg("x6.tif")
     file = File.open filename, "w+b"
@@ -173,6 +207,7 @@ RSpec.describe Vips::TargetCustom, version: [8, 13] do
     target.on_read { |length| file.read length }
     target.on_seek { |offset, whence| file.seek(offset, whence) }
     target.on_end { file.close; 0 }
+
     image = Vips::Image.new_from_file simg("wagon.jpg")
     image.write_to_target target, ".tif"
 

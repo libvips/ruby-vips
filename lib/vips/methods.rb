@@ -6,14 +6,27 @@ module Vips
 #   @param cmd_format [String] Command to run
 #   @param opts [Hash] Set of options
 #   @option opts [Array<Image>] :im Array of input images
-#   @option opts [String] :out_format Format for output filename
 #   @option opts [String] :in_format Format for input filename
+#   @option opts [String] :out_format Format for output filename
+#   @option opts [Boolean] :cache Cache this call
 #   @option opts [Vips::Image] :out Output Output image
 #   @option opts [String] :log Output Command log
 #   @return [nil, Hash<Symbol => Object>] Hash of optional output items
 
 # @!method add(right, **opts)
 #   Add two images.
+#   @param right [Vips::Image] Right-hand image argument
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method minpair(right, **opts)
+#   Minimum of a pair of images.
+#   @param right [Vips::Image] Right-hand image argument
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method maxpair(right, **opts)
+#   Maximum of a pair of images.
 #   @param right [Vips::Image] Right-hand image argument
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
@@ -39,7 +52,7 @@ module Vips
 # @!method relational(right, relational, **opts)
 #   Relational operation on two images.
 #   @param right [Vips::Image] Right-hand image argument
-#   @param relational [Vips::OperationRelational] relational to perform
+#   @param relational [Vips::OperationRelational] Relational to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
@@ -52,21 +65,21 @@ module Vips
 # @!method boolean(right, boolean, **opts)
 #   Boolean operation on two images.
 #   @param right [Vips::Image] Right-hand image argument
-#   @param boolean [Vips::OperationBoolean] boolean to perform
+#   @param boolean [Vips::OperationBoolean] Boolean to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method math2(right, math2, **opts)
 #   Binary math operations.
 #   @param right [Vips::Image] Right-hand image argument
-#   @param math2 [Vips::OperationMath2] math to perform
+#   @param math2 [Vips::OperationMath2] Math to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method complex2(right, cmplx, **opts)
 #   Complex binary operations on two images.
 #   @param right [Vips::Image] Right-hand image argument
-#   @param cmplx [Vips::OperationComplex2] binary complex operation to perform
+#   @param cmplx [Vips::OperationComplex2] Binary complex operation to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
@@ -76,10 +89,11 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
-# @!method self.sum(im, **opts)
-#   Sum an array of images.
-#   @param im [Array<Image>] Array of input images
+# @!method clamp(**opts)
+#   Clamp values of an image.
 #   @param opts [Hash] Set of options
+#   @option opts [Float] :min Minimum value
+#   @option opts [Float] :max Maximum value
 #   @return [Vips::Image] Output image
 
 # @!method invert(**opts)
@@ -97,7 +111,7 @@ module Vips
 
 # @!method math(math, **opts)
 #   Apply a math operation to an image.
-#   @param math [Vips::OperationMath] math to perform
+#   @param math [Vips::OperationMath] Math to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
@@ -113,13 +127,13 @@ module Vips
 
 # @!method round(round, **opts)
 #   Perform a round function on an image.
-#   @param round [Vips::OperationRound] rounding operation to perform
+#   @param round [Vips::OperationRound] Rounding operation to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method relational_const(relational, c, **opts)
 #   Relational operations against a constant.
-#   @param relational [Vips::OperationRelational] relational to perform
+#   @param relational [Vips::OperationRelational] Relational to perform
 #   @param c [Array<Double>] Array of constants
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
@@ -132,27 +146,33 @@ module Vips
 
 # @!method boolean_const(boolean, c, **opts)
 #   Boolean operations against a constant.
-#   @param boolean [Vips::OperationBoolean] boolean to perform
+#   @param boolean [Vips::OperationBoolean] Boolean to perform
 #   @param c [Array<Double>] Array of constants
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method math2_const(math2, c, **opts)
 #   Binary math operations with a constant.
-#   @param math2 [Vips::OperationMath2] math to perform
+#   @param math2 [Vips::OperationMath2] Math to perform
 #   @param c [Array<Double>] Array of constants
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method complex(cmplx, **opts)
 #   Perform a complex operation on an image.
-#   @param cmplx [Vips::OperationComplex] complex to perform
+#   @param cmplx [Vips::OperationComplex] Complex to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method complexget(get, **opts)
 #   Get a component from a complex image.
-#   @param get [Vips::OperationComplexget] complex to perform
+#   @param get [Vips::OperationComplexget] Complex to perform
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method self.sum(im, **opts)
+#   Sum an array of images.
+#   @param im [Array<Image>] Array of input images
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
@@ -215,7 +235,7 @@ module Vips
 # @!method hough_line(**opts)
 #   Find hough line transform.
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :width horizontal size of parameter space
+#   @option opts [Integer] :width Horizontal size of parameter space
 #   @option opts [Integer] :height Vertical size of parameter space
 #   @return [Vips::Image] Output image
 
@@ -253,6 +273,7 @@ module Vips
 #   @param x [Integer] Point to read
 #   @param y [Integer] Point to read
 #   @param opts [Hash] Set of options
+#   @option opts [Boolean] :unpack_complex Complex pixels should be unpacked
 #   @return [Array<Double>] Array of output values
 
 # @!method find_trim(**opts)
@@ -260,6 +281,7 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @option opts [Float] :threshold Object threshold
 #   @option opts [Array<Double>] :background Color for background pixels
+#   @option opts [Boolean] :line_art Enable line art mode
 #   @return [Array<Integer, Integer, Integer, Integer>] Left edge of image, Top edge of extract area, Width of extract area, Height of extract area
 
 # @!method copy(**opts)
@@ -303,14 +325,6 @@ module Vips
 #   @option opts [Integer] :tile_height Tile height in pixels
 #   @return [Vips::Image] Output image
 
-# @!method cache(**opts)
-#   Cache an image.
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :max_tiles Maximum number of tiles to cache
-#   @option opts [Integer] :tile_height Tile height in pixels
-#   @option opts [Integer] :tile_width Tile width in pixels
-#   @return [Vips::Image] Output image
-
 # @!method embed(x, y, width, height, **opts)
 #   Embed an image in a larger image.
 #   @param x [Integer] Left edge of input in output
@@ -324,7 +338,7 @@ module Vips
 
 # @!method gravity(direction, width, height, **opts)
 #   Place an image within a larger image with a certain gravity.
-#   @param direction [Vips::CompassDirection] direction to place image within width/height
+#   @param direction [Vips::CompassDirection] Direction to place image within width/height
 #   @param width [Integer] Image width in pixels
 #   @param height [Integer] Image height in pixels
 #   @param opts [Hash] Set of options
@@ -396,7 +410,10 @@ module Vips
 #   @param height [Integer] Height of extract area
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Interesting] :interesting How to measure interestingness
-#   @return [Vips::Image] Output image
+#   @option opts [Boolean] :premultiplied Input image already has premultiplied alpha
+#   @option opts [Integer] :attention_x Output Horizontal position of attention centre
+#   @option opts [Integer] :attention_y Output Vertical position of attention centre
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
 # @!method extract_band(band, **opts)
 #   Extract band from an image.
@@ -425,7 +442,7 @@ module Vips
 
 # @!method bandbool(boolean, **opts)
 #   Boolean operation across image bands.
-#   @param boolean [Vips::OperationBoolean] boolean to perform
+#   @param boolean [Vips::OperationBoolean] Boolean to perform
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
@@ -464,7 +481,7 @@ module Vips
 
 # @!method recomb(m, **opts)
 #   Linear recombination with matrix.
-#   @param m [Vips::Image] matrix of coefficients
+#   @param m [Vips::Image] Matrix of coefficients
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
@@ -502,9 +519,9 @@ module Vips
 
 # @!method grid(tile_height, across, down, **opts)
 #   Grid an image.
-#   @param tile_height [Integer] chop into tiles this high
-#   @param across [Integer] number of tiles across
-#   @param down [Integer] number of tiles down
+#   @param tile_height [Integer] Chop into tiles this high
+#   @param across [Integer] Number of tiles across
+#   @param down [Integer] Number of tiles down
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
@@ -569,6 +586,11 @@ module Vips
 #   @option opts [Boolean] :premultiplied Images have premultiplied alpha
 #   @return [Vips::Image] Output image
 
+# @!method addalpha(**opts)
+#   Append an alpha channel.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
 # @!method self.black(width, height, **opts)
 #   Make a black image.
 #   @param width [Integer] Image width in pixels
@@ -608,10 +630,10 @@ module Vips
 
 # @!method self.logmat(sigma, min_ampl, **opts)
 #   Make a laplacian of gaussian image.
-#   @param sigma [Float] Radius of Logmatian
-#   @param min_ampl [Float] Minimum amplitude of Logmatian
+#   @param sigma [Float] Radius of Gaussian
+#   @param min_ampl [Float] Minimum amplitude of Gaussian
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :separable Generate separable Logmatian
+#   @option opts [Boolean] :separable Generate separable Gaussian
 #   @option opts [Vips::Precision] :precision Generate with this precision
 #   @return [Vips::Image] Output image
 
@@ -623,13 +645,26 @@ module Vips
 #   @option opts [Integer] :width Maximum image width in pixels
 #   @option opts [Integer] :height Maximum image height in pixels
 #   @option opts [Vips::Align] :align Align on the low, centre or high edge
-#   @option opts [Boolean] :rgba Enable RGBA output
-#   @option opts [Integer] :dpi DPI to render at
 #   @option opts [Boolean] :justify Justify lines
+#   @option opts [Integer] :dpi DPI to render at
 #   @option opts [Integer] :spacing Line spacing
 #   @option opts [String] :fontfile Load this font file
+#   @option opts [Boolean] :rgba Enable RGBA output
+#   @option opts [Vips::TextWrap] :wrap Wrap lines on word or character boundaries
 #   @option opts [Integer] :autofit_dpi Output DPI selected by autofit
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.sdf(width, height, shape, **opts)
+#   Create an sdf image.
+#   @param width [Integer] Image width in pixels
+#   @param height [Integer] Image height in pixels
+#   @param shape [Vips::SdfShape] SDF shape to create
+#   @param opts [Hash] Set of options
+#   @option opts [Float] :r Radius
+#   @option opts [Array<Double>] :a Point a
+#   @option opts [Array<Double>] :b Point b
+#   @option opts [Array<Double>] :corners Corner radii
+#   @return [Vips::Image] Output image
 
 # @!method self.eye(width, height, **opts)
 #   Make an image showing the eye's spatial response.
@@ -697,7 +732,7 @@ module Vips
 #   @param height [Integer] Image height in pixels
 #   @param frequency_cutoff_x [Float] Frequency cutoff x
 #   @param frequency_cutoff_y [Float] Frequency cutoff y
-#   @param radius [Float] radius of circle
+#   @param radius [Float] Radius of circle
 #   @param opts [Hash] Set of options
 #   @option opts [Boolean] :uchar Output an unsigned char image
 #   @option opts [Boolean] :nodc Remove DC component
@@ -741,7 +776,7 @@ module Vips
 #   @param order [Float] Filter order
 #   @param frequency_cutoff_x [Float] Frequency cutoff x
 #   @param frequency_cutoff_y [Float] Frequency cutoff y
-#   @param radius [Float] radius of circle
+#   @param radius [Float] Radius of circle
 #   @param amplitude_cutoff [Float] Amplitude cutoff
 #   @param opts [Hash] Set of options
 #   @option opts [Boolean] :uchar Output an unsigned char image
@@ -783,7 +818,7 @@ module Vips
 #   @param height [Integer] Image height in pixels
 #   @param frequency_cutoff_x [Float] Frequency cutoff x
 #   @param frequency_cutoff_y [Float] Frequency cutoff y
-#   @param radius [Float] radius of circle
+#   @param radius [Float] Radius of circle
 #   @param amplitude_cutoff [Float] Amplitude cutoff
 #   @param opts [Hash] Set of options
 #   @option opts [Boolean] :uchar Output an unsigned char image
@@ -882,6 +917,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -896,6 +932,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -906,6 +943,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -916,6 +954,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -932,6 +971,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -942,6 +982,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -952,6 +993,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -962,6 +1004,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -972,16 +1015,29 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.ppmload_buffer(buffer, **opts)
+#   Load ppm from buffer.
+#   @param buffer [VipsBlob] Buffer to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
 # @!method self.ppmload_source(source, **opts)
-#   Load ppm base class.
+#   Load ppm from source.
 #   @param source [Vips::Source] Source to load from
 #   @param opts [Hash] Set of options
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -992,6 +1048,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1002,6 +1059,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1012,51 +1070,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.pdfload(filename, **opts)
-#   Load pdf from file.
-#   @param filename [String] Filename to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Float] :dpi Render at this DPI
-#   @option opts [Float] :scale Scale output by this factor
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.pdfload_buffer(buffer, **opts)
-#   Load pdf from buffer.
-#   @param buffer [VipsBlob] Buffer to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Float] :dpi Render at this DPI
-#   @option opts [Float] :scale Scale output by this factor
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.pdfload_source(source, **opts)
-#   Load pdf from source.
-#   @param source [Vips::Source] Source to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Float] :dpi Render at this DPI
-#   @option opts [Float] :scale Scale output by this factor
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1067,9 +1081,12 @@ module Vips
 #   @option opts [Float] :dpi Render at this DPI
 #   @option opts [Float] :scale Scale output by this factor
 #   @option opts [Boolean] :unlimited Allow SVG of any size
+#   @option opts [String] :stylesheet Custom CSS
+#   @option opts [Boolean] :high_bitdepth Enable scRGB 128-bit output (32-bit per channel)
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1080,9 +1097,12 @@ module Vips
 #   @option opts [Float] :dpi Render at this DPI
 #   @option opts [Float] :scale Scale output by this factor
 #   @option opts [Boolean] :unlimited Allow SVG of any size
+#   @option opts [String] :stylesheet Custom CSS
+#   @option opts [Boolean] :high_bitdepth Enable scRGB 128-bit output (32-bit per channel)
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1093,39 +1113,12 @@ module Vips
 #   @option opts [Float] :dpi Render at this DPI
 #   @option opts [Float] :scale Scale output by this factor
 #   @option opts [Boolean] :unlimited Allow SVG of any size
+#   @option opts [String] :stylesheet Custom CSS
+#   @option opts [Boolean] :high_bitdepth Enable scRGB 128-bit output (32-bit per channel)
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.jxlload(filename, **opts)
-#   Load jpeg-xl image.
-#   @param filename [String] Filename to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.jxlload_buffer(buffer, **opts)
-#   Load jpeg-xl image.
-#   @param buffer [VipsBlob] Buffer to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.jxlload_source(source, **opts)
-#   Load jpeg-xl image.
-#   @param source [Vips::Source] Source to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1134,9 +1127,11 @@ module Vips
 #   @param filename [String] Filename to load from
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :page Load this page from the image
+#   @option opts [Boolean] :oneshot Load images a frame at a time
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1145,9 +1140,11 @@ module Vips
 #   @param buffer [VipsBlob] Buffer to load from
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :page Load this page from the image
+#   @option opts [Boolean] :oneshot Load images a frame at a time
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1156,9 +1153,11 @@ module Vips
 #   @param source [Vips::Source] Source to load from
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :page Load this page from the image
+#   @option opts [Boolean] :oneshot Load images a frame at a time
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1166,11 +1165,12 @@ module Vips
 #   Load gif with libnsgif.
 #   @param filename [String] Filename to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Integer] :page Load this page from the file
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Integer] :page First page to load
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1178,11 +1178,12 @@ module Vips
 #   Load gif with libnsgif.
 #   @param buffer [VipsBlob] Buffer to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Integer] :page Load this page from the file
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Integer] :page First page to load
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1190,11 +1191,84 @@ module Vips
 #   Load gif from source.
 #   @param source [Vips::Source] Source to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Integer] :page Load this page from the file
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Integer] :page First page to load
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.dcrawload(filename, **opts)
+#   Load raw camera files.
+#   @param filename [String] Filename to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.dcrawload_buffer(buffer, **opts)
+#   Load raw camera files.
+#   @param buffer [VipsBlob] Buffer to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.dcrawload_source(source, **opts)
+#   Load raw camera files.
+#   @param source [Vips::Source] Source to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.uhdrload(filename, **opts)
+#   Load a uhdr image.
+#   @param filename [String] Filename to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :shrink Shrink factor on load
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.uhdrload_buffer(buffer, **opts)
+#   Load a uhdr image.
+#   @param buffer [VipsBlob] Buffer to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :shrink Shrink factor on load
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.uhdrload_source(source, **opts)
+#   Load a uhdr image.
+#   @param source [Vips::Source] Source to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :shrink Shrink factor on load
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1206,6 +1280,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1217,6 +1292,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1228,6 +1304,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1238,6 +1315,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1247,9 +1325,11 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :shrink Shrink factor on load
 #   @option opts [Boolean] :autorotate Rotate image using exif orientation
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1259,9 +1339,11 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :shrink Shrink factor on load
 #   @option opts [Boolean] :autorotate Rotate image using exif orientation
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1271,9 +1353,11 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :shrink Shrink factor on load
 #   @option opts [Boolean] :autorotate Rotate image using exif orientation
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1281,12 +1365,13 @@ module Vips
 #   Load webp from file.
 #   @param filename [String] Filename to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Float] :scale Scale factor on load
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Float] :scale Factor to scale by
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1294,12 +1379,13 @@ module Vips
 #   Load webp from buffer.
 #   @param buffer [VipsBlob] Buffer to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Float] :scale Scale factor on load
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Float] :scale Factor to scale by
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1307,12 +1393,13 @@ module Vips
 #   Load webp from source.
 #   @param source [Vips::Source] Source to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Float] :scale Scale factor on load
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Float] :scale Factor to scale by
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1320,13 +1407,15 @@ module Vips
 #   Load tiff from file.
 #   @param filename [String] Filename to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the image
-#   @option opts [Integer] :subifd Select subifd index
-#   @option opts [Integer] :n Load this many pages
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
 #   @option opts [Boolean] :autorotate Rotate image using orientation tag
+#   @option opts [Integer] :subifd Subifd index
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1334,13 +1423,15 @@ module Vips
 #   Load tiff from buffer.
 #   @param buffer [VipsBlob] Buffer to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the image
-#   @option opts [Integer] :subifd Select subifd index
-#   @option opts [Integer] :n Load this many pages
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
 #   @option opts [Boolean] :autorotate Rotate image using orientation tag
+#   @option opts [Integer] :subifd Subifd index
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1348,67 +1439,15 @@ module Vips
 #   Load tiff from source.
 #   @param source [Vips::Source] Source to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the image
-#   @option opts [Integer] :subifd Select subifd index
-#   @option opts [Integer] :n Load this many pages
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
 #   @option opts [Boolean] :autorotate Rotate image using orientation tag
+#   @option opts [Integer] :subifd Subifd index
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.openslideload(filename, **opts)
-#   Load file with openslide.
-#   @param filename [String] Filename to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Boolean] :attach_associated Attach all associated images
-#   @option opts [Integer] :level Load this level from the file
-#   @option opts [Boolean] :autocrop Crop to image bounds
-#   @option opts [String] :associated Load this associated image
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.openslideload_source(source, **opts)
-#   Load source with openslide.
-#   @param source [Vips::Source] Source to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Boolean] :attach_associated Attach all associated images
-#   @option opts [Integer] :level Load this level from the file
-#   @option opts [Boolean] :autocrop Crop to image bounds
-#   @option opts [String] :associated Load this associated image
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.magickload(filename, **opts)
-#   Load file with imagemagick.
-#   @param filename [String] Filename to load from
-#   @param opts [Hash] Set of options
-#   @option opts [String] :density Canvas resolution for rendering vector formats like SVG
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
-#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
-#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
-
-# @!method self.magickload_buffer(buffer, **opts)
-#   Load buffer with imagemagick.
-#   @param buffer [VipsBlob] Buffer to load from
-#   @param opts [Hash] Set of options
-#   @option opts [String] :density Canvas resolution for rendering vector formats like SVG
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
-#   @option opts [Boolean] :memory Force open via memory
-#   @option opts [Vips::Access] :access Required access pattern for this file
-#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1419,6 +1458,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1429,6 +1469,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1439,6 +1480,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1449,6 +1491,7 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1459,6 +1502,39 @@ module Vips
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.openslideload(filename, **opts)
+#   Load file with openslide.
+#   @param filename [String] Filename to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :level Load this level from the file
+#   @option opts [Boolean] :autocrop Crop to image bounds
+#   @option opts [String] :associated Load this associated image
+#   @option opts [Boolean] :attach_associated Attach all associated images
+#   @option opts [Boolean] :rgb Output RGB (not RGBA)
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.openslideload_source(source, **opts)
+#   Load source with openslide.
+#   @param source [Vips::Source] Source to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :level Load this level from the file
+#   @option opts [Boolean] :autocrop Crop to image bounds
+#   @option opts [String] :associated Load this associated image
+#   @option opts [Boolean] :attach_associated Attach all associated images
+#   @option opts [Boolean] :rgb Output RGB (not RGBA)
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1466,12 +1542,14 @@ module Vips
 #   Load a heif image.
 #   @param filename [String] Filename to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
 #   @option opts [Boolean] :thumbnail Fetch thumbnail image
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1479,12 +1557,14 @@ module Vips
 #   Load a heif image.
 #   @param buffer [VipsBlob] Buffer to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
 #   @option opts [Boolean] :thumbnail Fetch thumbnail image
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1492,12 +1572,149 @@ module Vips
 #   Load a heif image.
 #   @param source [Vips::Source] Source to load from
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :page Load this page from the file
-#   @option opts [Integer] :n Load this many pages
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
 #   @option opts [Boolean] :thumbnail Fetch thumbnail image
+#   @option opts [Boolean] :unlimited Remove all denial of service limits
 #   @option opts [Boolean] :memory Force open via memory
 #   @option opts [Vips::Access] :access Required access pattern for this file
 #   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.jxlload(filename, **opts)
+#   Load jpeg-xl image.
+#   @param filename [String] Filename to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.jxlload_buffer(buffer, **opts)
+#   Load jpeg-xl image.
+#   @param buffer [VipsBlob] Buffer to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.jxlload_source(source, **opts)
+#   Load jpeg-xl image.
+#   @param source [Vips::Source] Source to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.pdfload(filename, **opts)
+#   Load pdf from file (poppler).
+#   @param filename [String] Filename to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Float] :dpi DPI to render at
+#   @option opts [Float] :scale Factor to scale by
+#   @option opts [Array<Double>] :background Background colour
+#   @option opts [String] :password Password to decrypt with
+#   @option opts [Vips::ForeignPdfPageBox] :page_box The region of the page to render
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.pdfload_buffer(buffer, **opts)
+#   Load pdf from buffer (poppler).
+#   @param buffer [VipsBlob] Buffer to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Float] :dpi DPI to render at
+#   @option opts [Float] :scale Factor to scale by
+#   @option opts [Array<Double>] :background Background colour
+#   @option opts [String] :password Password to decrypt with
+#   @option opts [Vips::ForeignPdfPageBox] :page_box The region of the page to render
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.pdfload_source(source, **opts)
+#   Load pdf from source (poppler).
+#   @param source [Vips::Source] Source to load from
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Float] :dpi DPI to render at
+#   @option opts [Float] :scale Factor to scale by
+#   @option opts [Array<Double>] :background Background colour
+#   @option opts [String] :password Password to decrypt with
+#   @option opts [Vips::ForeignPdfPageBox] :page_box The region of the page to render
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.magickload(filename, **opts)
+#   Load file with imagemagick7.
+#   @param filename [String] Filename to load from
+#   @param opts [Hash] Set of options
+#   @option opts [String] :density Canvas resolution for rendering vector formats like SVG
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.magickload_buffer(buffer, **opts)
+#   Load buffer with imagemagick7.
+#   @param buffer [VipsBlob] Buffer to load from
+#   @param opts [Hash] Set of options
+#   @option opts [String] :density Canvas resolution for rendering vector formats like SVG
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
+#   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
+#   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
+
+# @!method self.magickload_source(source, **opts)
+#   Load source with imagemagick7.
+#   @param source [Vips::Source] Source to load from
+#   @param opts [Hash] Set of options
+#   @option opts [String] :density Canvas resolution for rendering vector formats like SVG
+#   @option opts [Integer] :page First page to load
+#   @option opts [Integer] :n Number of pages to load, -1 for all
+#   @option opts [Boolean] :memory Force open via memory
+#   @option opts [Vips::Access] :access Required access pattern for this file
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
+#   @option opts [Boolean] :revalidate Don't use a cached result for this operation
 #   @option opts [Vips::ForeignFlags] :flags Output Flags for this file
 #   @return [Vips::Image, Hash<Symbol => Object>] Output image, Hash of optional output items
 
@@ -1506,9 +1723,10 @@ module Vips
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
 #   @option opts [String] :separator Separator characters
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method csvsave_target(target, **opts)
@@ -1516,71 +1734,88 @@ module Vips
 #   @param target [Vips::Target] Target to save to
 #   @param opts [Hash] Set of options
 #   @option opts [String] :separator Separator characters
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method matrixsave(filename, **opts)
 #   Save image to matrix.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method matrixsave_target(target, **opts)
 #   Save image to matrix.
 #   @param target [Vips::Target] Target to save to
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method matrixprint(**opts)
 #   Print matrix.
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method rawsave(filename, **opts)
 #   Save image to raw file.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
-# @!method rawsave_fd(fd, **opts)
-#   Write raw image to file descriptor.
-#   @param fd [Integer] File descriptor to write to
+# @!method rawsave_buffer(**opts)
+#   Write raw image to buffer.
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [VipsBlob] Buffer to save to
+
+# @!method rawsave_target(target, **opts)
+#   Write raw image to target.
+#   @param target [Vips::Target] Target to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method vipssave(filename, **opts)
 #   Save image to file in vips format.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method vipssave_target(target, **opts)
 #   Save image to target in vips format.
 #   @param target [Vips::Target] Target to save to
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method ppmsave(filename, **opts)
@@ -1588,11 +1823,12 @@ module Vips
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::ForeignPpmFormat] :format Format to save in
-#   @option opts [Boolean] :ascii save as ascii
-#   @option opts [Integer] :bitdepth set to 1 to write as a 1 bit image
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Boolean] :ascii Save as ascii
+#   @option opts [Integer] :bitdepth Set to 1 to write as a 1 bit image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method ppmsave_target(target, **opts)
@@ -1600,92 +1836,56 @@ module Vips
 #   @param target [Vips::Target] Target to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::ForeignPpmFormat] :format Format to save in
-#   @option opts [Boolean] :ascii save as ascii
-#   @option opts [Integer] :bitdepth set to 1 to write as a 1 bit image
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Boolean] :ascii Save as ascii
+#   @option opts [Integer] :bitdepth Set to 1 to write as a 1 bit image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method radsave(filename, **opts)
 #   Save image to radiance file.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method radsave_buffer(**opts)
 #   Save image to radiance buffer.
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
 
 # @!method radsave_target(target, **opts)
 #   Save image to radiance target.
 #   @param target [Vips::Target] Target to save to
 #   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [nil] 
-
-# @!method jxlsave(filename, **opts)
-#   Save image in jpeg-xl format.
-#   @param filename [String] Filename to load from
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :tier Decode speed tier
-#   @option opts [Float] :distance Target butteraugli distance
-#   @option opts [Integer] :effort Encoding effort
-#   @option opts [Boolean] :lossless Enable lossless compression
-#   @option opts [Integer] :Q Quality factor
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [nil] 
-
-# @!method jxlsave_buffer(**opts)
-#   Save image in jpeg-xl format.
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :tier Decode speed tier
-#   @option opts [Float] :distance Target butteraugli distance
-#   @option opts [Integer] :effort Encoding effort
-#   @option opts [Boolean] :lossless Enable lossless compression
-#   @option opts [Integer] :Q Quality factor
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [VipsBlob] Buffer to save to
-
-# @!method jxlsave_target(target, **opts)
-#   Save image in jpeg-xl format.
-#   @param target [Vips::Target] Target to save to
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :tier Decode speed tier
-#   @option opts [Float] :distance Target butteraugli distance
-#   @option opts [Integer] :effort Encoding effort
-#   @option opts [Boolean] :lossless Enable lossless compression
-#   @option opts [Integer] :Q Quality factor
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method jp2ksave(filename, **opts)
 #   Save image in jpeg2000 format.
-#   @param filename [String] Filename to load from
+#   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :tile_width Tile width in pixels
 #   @option opts [Integer] :tile_height Tile height in pixels
 #   @option opts [Boolean] :lossless Enable lossless compression
 #   @option opts [Integer] :Q Q factor
 #   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method jp2ksave_buffer(**opts)
@@ -1696,9 +1896,10 @@ module Vips
 #   @option opts [Boolean] :lossless Enable lossless compression
 #   @option opts [Integer] :Q Q factor
 #   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
 
 # @!method jp2ksave_target(target, **opts)
@@ -1710,9 +1911,45 @@ module Vips
 #   @option opts [Boolean] :lossless Enable lossless compression
 #   @option opts [Integer] :Q Q factor
 #   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method uhdrsave(filename, **opts)
+#   Save image in ultrahdr format.
+#   @param filename [String] Filename to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Integer] :gainmap_scale_factor The scale factor of base image to gainmap image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method uhdrsave_buffer(**opts)
+#   Save image in ultrahdr format.
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Integer] :gainmap_scale_factor The scale factor of base image to gainmap image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [VipsBlob] Buffer to save to
+
+# @!method uhdrsave_target(target, **opts)
+#   Save image in ultrahdr format.
+#   @param target [Vips::Target] Target to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Integer] :gainmap_scale_factor The scale factor of base image to gainmap image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method gifsave(filename, **opts)
@@ -1722,9 +1959,15 @@ module Vips
 #   @option opts [Float] :dither Amount of dithering
 #   @option opts [Integer] :effort Quantisation effort
 #   @option opts [Integer] :bitdepth Number of bits per pixel
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Float] :interframe_maxerror Maximum inter-frame error for transparency
+#   @option opts [Boolean] :reuse Reuse palette from input
+#   @option opts [Float] :interpalette_maxerror Maximum inter-palette error for palette reusage
+#   @option opts [Boolean] :interlace Generate an interlaced (progressive) GIF
+#   @option opts [Boolean] :keep_duplicate_frames Keep duplicate frames in the output instead of combining them
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method gifsave_buffer(**opts)
@@ -1733,9 +1976,15 @@ module Vips
 #   @option opts [Float] :dither Amount of dithering
 #   @option opts [Integer] :effort Quantisation effort
 #   @option opts [Integer] :bitdepth Number of bits per pixel
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Float] :interframe_maxerror Maximum inter-frame error for transparency
+#   @option opts [Boolean] :reuse Reuse palette from input
+#   @option opts [Float] :interpalette_maxerror Maximum inter-palette error for palette reusage
+#   @option opts [Boolean] :interlace Generate an interlaced (progressive) GIF
+#   @option opts [Boolean] :keep_duplicate_frames Keep duplicate frames in the output instead of combining them
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
 
 # @!method gifsave_target(target, **opts)
@@ -1745,16 +1994,22 @@ module Vips
 #   @option opts [Float] :dither Amount of dithering
 #   @option opts [Integer] :effort Quantisation effort
 #   @option opts [Integer] :bitdepth Number of bits per pixel
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Float] :interframe_maxerror Maximum inter-frame error for transparency
+#   @option opts [Boolean] :reuse Reuse palette from input
+#   @option opts [Float] :interpalette_maxerror Maximum inter-palette error for palette reusage
+#   @option opts [Boolean] :interlace Generate an interlaced (progressive) GIF
+#   @option opts [Boolean] :keep_duplicate_frames Keep duplicate frames in the output instead of combining them
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method dzsave(filename, **opts)
 #   Save image to deepzoom file.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
-#   @option opts [String] :basename Base name to save to
+#   @option opts [String] :imagename Image name
 #   @option opts [Vips::ForeignDzLayout] :layout Directory layout
 #   @option opts [String] :suffix Filename suffix for tiles
 #   @option opts [Integer] :overlap Tile overlap in pixels
@@ -1763,21 +2018,21 @@ module Vips
 #   @option opts [Vips::ForeignDzDepth] :depth Pyramid depth
 #   @option opts [Vips::Angle] :angle Rotate image during save
 #   @option opts [Vips::ForeignDzContainer] :container Pyramid container type
-#   @option opts [Boolean] :properties Write a properties file to the output directory
 #   @option opts [Integer] :compression ZIP deflate compression level
 #   @option opts [Vips::RegionShrink] :region_shrink Method to shrink regions
 #   @option opts [Integer] :skip_blanks Skip tiles which are nearly equal to the background
-#   @option opts [Boolean] :no_strip Don't strip tile metadata
 #   @option opts [String] :id Resource ID
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method dzsave_buffer(**opts)
 #   Save image to dz buffer.
 #   @param opts [Hash] Set of options
-#   @option opts [String] :basename Base name to save to
+#   @option opts [String] :imagename Image name
 #   @option opts [Vips::ForeignDzLayout] :layout Directory layout
 #   @option opts [String] :suffix Filename suffix for tiles
 #   @option opts [Integer] :overlap Tile overlap in pixels
@@ -1786,50 +2041,74 @@ module Vips
 #   @option opts [Vips::ForeignDzDepth] :depth Pyramid depth
 #   @option opts [Vips::Angle] :angle Rotate image during save
 #   @option opts [Vips::ForeignDzContainer] :container Pyramid container type
-#   @option opts [Boolean] :properties Write a properties file to the output directory
 #   @option opts [Integer] :compression ZIP deflate compression level
 #   @option opts [Vips::RegionShrink] :region_shrink Method to shrink regions
 #   @option opts [Integer] :skip_blanks Skip tiles which are nearly equal to the background
-#   @option opts [Boolean] :no_strip Don't strip tile metadata
 #   @option opts [String] :id Resource ID
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
 
+# @!method dzsave_target(target, **opts)
+#   Save image to deepzoom target.
+#   @param target [Vips::Target] Target to save to
+#   @param opts [Hash] Set of options
+#   @option opts [String] :imagename Image name
+#   @option opts [Vips::ForeignDzLayout] :layout Directory layout
+#   @option opts [String] :suffix Filename suffix for tiles
+#   @option opts [Integer] :overlap Tile overlap in pixels
+#   @option opts [Integer] :tile_size Tile size in pixels
+#   @option opts [Boolean] :centre Center image in tile
+#   @option opts [Vips::ForeignDzDepth] :depth Pyramid depth
+#   @option opts [Vips::Angle] :angle Rotate image during save
+#   @option opts [Vips::ForeignDzContainer] :container Pyramid container type
+#   @option opts [Integer] :compression ZIP deflate compression level
+#   @option opts [Vips::RegionShrink] :region_shrink Method to shrink regions
+#   @option opts [Integer] :skip_blanks Skip tiles which are nearly equal to the background
+#   @option opts [String] :id Resource ID
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
 # @!method pngsave(filename, **opts)
-#   Save image to png file.
+#   Save image to file as png.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :compression Compression factor
 #   @option opts [Boolean] :interlace Interlace image
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Vips::ForeignPngFilter] :filter libpng row filter flag(s)
 #   @option opts [Boolean] :palette Quantise to 8bpp palette
 #   @option opts [Integer] :Q Quantisation quality
 #   @option opts [Float] :dither Amount of dithering
-#   @option opts [Integer] :bitdepth Write as a 1, 2, 4 or 8 bit image
+#   @option opts [Integer] :bitdepth Write as a 1, 2, 4, 8 or 16 bit image
 #   @option opts [Integer] :effort Quantisation CPU effort
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method pngsave_buffer(**opts)
-#   Save image to png buffer.
+#   Save image to buffer as png.
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :compression Compression factor
 #   @option opts [Boolean] :interlace Interlace image
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Vips::ForeignPngFilter] :filter libpng row filter flag(s)
 #   @option opts [Boolean] :palette Quantise to 8bpp palette
 #   @option opts [Integer] :Q Quantisation quality
 #   @option opts [Float] :dither Amount of dithering
-#   @option opts [Integer] :bitdepth Write as a 1, 2, 4 or 8 bit image
+#   @option opts [Integer] :bitdepth Write as a 1, 2, 4, 8 or 16 bit image
 #   @option opts [Integer] :effort Quantisation CPU effort
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
 
 # @!method pngsave_target(target, **opts)
@@ -1838,24 +2117,23 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :compression Compression factor
 #   @option opts [Boolean] :interlace Interlace image
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Vips::ForeignPngFilter] :filter libpng row filter flag(s)
 #   @option opts [Boolean] :palette Quantise to 8bpp palette
 #   @option opts [Integer] :Q Quantisation quality
 #   @option opts [Float] :dither Amount of dithering
-#   @option opts [Integer] :bitdepth Write as a 1, 2, 4 or 8 bit image
+#   @option opts [Integer] :bitdepth Write as a 1, 2, 4, 8 or 16 bit image
 #   @option opts [Integer] :effort Quantisation CPU effort
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method jpegsave(filename, **opts)
-#   Save image to jpeg file.
+#   Save as jpeg.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :Q Q factor
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Boolean] :optimize_coding Compute optimal Huffman coding tables
 #   @option opts [Boolean] :interlace Generate an interlaced (progressive) jpeg
 #   @option opts [Boolean] :trellis_quant Apply trellis quantisation to each 8x8 block
@@ -1864,16 +2142,16 @@ module Vips
 #   @option opts [Integer] :quant_table Use predefined quantization table with given index
 #   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
 #   @option opts [Integer] :restart_interval Add restart markers every specified number of mcu
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method jpegsave_buffer(**opts)
-#   Save image to jpeg buffer.
+#   Save as jpeg.
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :Q Q factor
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Boolean] :optimize_coding Compute optimal Huffman coding tables
 #   @option opts [Boolean] :interlace Generate an interlaced (progressive) jpeg
 #   @option opts [Boolean] :trellis_quant Apply trellis quantisation to each 8x8 block
@@ -1882,17 +2160,17 @@ module Vips
 #   @option opts [Integer] :quant_table Use predefined quantization table with given index
 #   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
 #   @option opts [Integer] :restart_interval Add restart markers every specified number of mcu
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
 
 # @!method jpegsave_target(target, **opts)
-#   Save image to jpeg target.
+#   Save as jpeg.
 #   @param target [Vips::Target] Target to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :Q Q factor
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Boolean] :optimize_coding Compute optimal Huffman coding tables
 #   @option opts [Boolean] :interlace Generate an interlaced (progressive) jpeg
 #   @option opts [Boolean] :trellis_quant Apply trellis quantisation to each 8x8 block
@@ -1901,16 +2179,16 @@ module Vips
 #   @option opts [Integer] :quant_table Use predefined quantization table with given index
 #   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
 #   @option opts [Integer] :restart_interval Add restart markers every specified number of mcu
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method jpegsave_mime(**opts)
 #   Save image to jpeg mime.
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :Q Q factor
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Boolean] :optimize_coding Compute optimal Huffman coding tables
 #   @option opts [Boolean] :interlace Generate an interlaced (progressive) jpeg
 #   @option opts [Boolean] :trellis_quant Apply trellis quantisation to each 8x8 block
@@ -1919,68 +2197,108 @@ module Vips
 #   @option opts [Integer] :quant_table Use predefined quantization table with given index
 #   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
 #   @option opts [Integer] :restart_interval Add restart markers every specified number of mcu
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method webpsave(filename, **opts)
-#   Save image to webp file.
+#   Save as webp.
 #   @param filename [String] Filename to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :Q Q factor
-#   @option opts [Boolean] :lossless enable lossless compression
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Boolean] :exact Preserve color values from transparent pixels
 #   @option opts [Vips::ForeignWebpPreset] :preset Preset for lossy compression
 #   @option opts [Boolean] :smart_subsample Enable high quality chroma subsampling
 #   @option opts [Boolean] :near_lossless Enable preprocessing in lossless mode (uses Q)
 #   @option opts [Integer] :alpha_q Change alpha plane fidelity for lossy compression
-#   @option opts [Boolean] :min_size Optimise for minium size
+#   @option opts [Boolean] :min_size Optimise for minimum size
 #   @option opts [Integer] :kmin Minimum number of frames between key frames
 #   @option opts [Integer] :kmax Maximum number of frames between key frames
 #   @option opts [Integer] :effort Level of CPU effort to reduce file size
-#   @option opts [String] :profile ICC profile to embed
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Integer] :target_size Desired target size in bytes
+#   @option opts [Boolean] :mixed Allow mixed encoding (might reduce file size)
+#   @option opts [Boolean] :smart_deblock Enable auto-adjusting of the deblocking filter
+#   @option opts [Integer] :passes Number of entropy-analysis passes (in [1..10])
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method webpsave_buffer(**opts)
-#   Save image to webp buffer.
+#   Save as webp.
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :Q Q factor
-#   @option opts [Boolean] :lossless enable lossless compression
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Boolean] :exact Preserve color values from transparent pixels
 #   @option opts [Vips::ForeignWebpPreset] :preset Preset for lossy compression
 #   @option opts [Boolean] :smart_subsample Enable high quality chroma subsampling
 #   @option opts [Boolean] :near_lossless Enable preprocessing in lossless mode (uses Q)
 #   @option opts [Integer] :alpha_q Change alpha plane fidelity for lossy compression
-#   @option opts [Boolean] :min_size Optimise for minium size
+#   @option opts [Boolean] :min_size Optimise for minimum size
 #   @option opts [Integer] :kmin Minimum number of frames between key frames
 #   @option opts [Integer] :kmax Maximum number of frames between key frames
 #   @option opts [Integer] :effort Level of CPU effort to reduce file size
-#   @option opts [String] :profile ICC profile to embed
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Integer] :target_size Desired target size in bytes
+#   @option opts [Boolean] :mixed Allow mixed encoding (might reduce file size)
+#   @option opts [Boolean] :smart_deblock Enable auto-adjusting of the deblocking filter
+#   @option opts [Integer] :passes Number of entropy-analysis passes (in [1..10])
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
 
 # @!method webpsave_target(target, **opts)
-#   Save image to webp target.
+#   Save as webp.
 #   @param target [Vips::Target] Target to save to
 #   @param opts [Hash] Set of options
 #   @option opts [Integer] :Q Q factor
-#   @option opts [Boolean] :lossless enable lossless compression
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Boolean] :exact Preserve color values from transparent pixels
 #   @option opts [Vips::ForeignWebpPreset] :preset Preset for lossy compression
 #   @option opts [Boolean] :smart_subsample Enable high quality chroma subsampling
 #   @option opts [Boolean] :near_lossless Enable preprocessing in lossless mode (uses Q)
 #   @option opts [Integer] :alpha_q Change alpha plane fidelity for lossy compression
-#   @option opts [Boolean] :min_size Optimise for minium size
+#   @option opts [Boolean] :min_size Optimise for minimum size
 #   @option opts [Integer] :kmin Minimum number of frames between key frames
 #   @option opts [Integer] :kmax Maximum number of frames between key frames
 #   @option opts [Integer] :effort Level of CPU effort to reduce file size
-#   @option opts [String] :profile ICC profile to embed
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Integer] :target_size Desired target size in bytes
+#   @option opts [Boolean] :mixed Allow mixed encoding (might reduce file size)
+#   @option opts [Boolean] :smart_deblock Enable auto-adjusting of the deblocking filter
+#   @option opts [Integer] :passes Number of entropy-analysis passes (in [1..10])
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method webpsave_mime(**opts)
+#   Save image to webp mime.
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Boolean] :exact Preserve color values from transparent pixels
+#   @option opts [Vips::ForeignWebpPreset] :preset Preset for lossy compression
+#   @option opts [Boolean] :smart_subsample Enable high quality chroma subsampling
+#   @option opts [Boolean] :near_lossless Enable preprocessing in lossless mode (uses Q)
+#   @option opts [Integer] :alpha_q Change alpha plane fidelity for lossy compression
+#   @option opts [Boolean] :min_size Optimise for minimum size
+#   @option opts [Integer] :kmin Minimum number of frames between key frames
+#   @option opts [Integer] :kmax Maximum number of frames between key frames
+#   @option opts [Integer] :effort Level of CPU effort to reduce file size
+#   @option opts [Integer] :target_size Desired target size in bytes
+#   @option opts [Boolean] :mixed Allow mixed encoding (might reduce file size)
+#   @option opts [Boolean] :smart_deblock Enable auto-adjusting of the deblocking filter
+#   @option opts [Integer] :passes Number of entropy-analysis passes (in [1..10])
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method tiffsave(filename, **opts)
@@ -1990,7 +2308,6 @@ module Vips
 #   @option opts [Vips::ForeignTiffCompression] :compression Compression for this file
 #   @option opts [Integer] :Q Q factor
 #   @option opts [Vips::ForeignTiffPredictor] :predictor Compression prediction
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Boolean] :tile Write a tiled tiff
 #   @option opts [Integer] :tile_width Tile width in pixels
 #   @option opts [Integer] :tile_height Tile height in pixels
@@ -2003,14 +2320,15 @@ module Vips
 #   @option opts [Boolean] :bigtiff Write a bigtiff image
 #   @option opts [Boolean] :properties Write a properties document to IMAGEDESCRIPTION
 #   @option opts [Vips::RegionShrink] :region_shrink Method to shrink regions
-#   @option opts [Integer] :level ZSTD compression level
+#   @option opts [Integer] :level Deflate (1-9, default 6) or ZSTD (1-22, default 9) compression level
 #   @option opts [Boolean] :lossless Enable WEBP lossless mode
 #   @option opts [Vips::ForeignDzDepth] :depth Pyramid depth
 #   @option opts [Boolean] :subifd Save pyr layers as sub-IFDs
 #   @option opts [Boolean] :premultiply Save with premultiplied alpha
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method tiffsave_buffer(**opts)
@@ -2019,7 +2337,6 @@ module Vips
 #   @option opts [Vips::ForeignTiffCompression] :compression Compression for this file
 #   @option opts [Integer] :Q Q factor
 #   @option opts [Vips::ForeignTiffPredictor] :predictor Compression prediction
-#   @option opts [String] :profile ICC profile to embed
 #   @option opts [Boolean] :tile Write a tiled tiff
 #   @option opts [Integer] :tile_width Tile width in pixels
 #   @option opts [Integer] :tile_height Tile height in pixels
@@ -2032,15 +2349,166 @@ module Vips
 #   @option opts [Boolean] :bigtiff Write a bigtiff image
 #   @option opts [Boolean] :properties Write a properties document to IMAGEDESCRIPTION
 #   @option opts [Vips::RegionShrink] :region_shrink Method to shrink regions
-#   @option opts [Integer] :level ZSTD compression level
+#   @option opts [Integer] :level Deflate (1-9, default 6) or ZSTD (1-22, default 9) compression level
 #   @option opts [Boolean] :lossless Enable WEBP lossless mode
 #   @option opts [Vips::ForeignDzDepth] :depth Pyramid depth
 #   @option opts [Boolean] :subifd Save pyr layers as sub-IFDs
 #   @option opts [Boolean] :premultiply Save with premultiplied alpha
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
+
+# @!method tiffsave_target(target, **opts)
+#   Save image to tiff target.
+#   @param target [Vips::Target] Target to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Vips::ForeignTiffCompression] :compression Compression for this file
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Vips::ForeignTiffPredictor] :predictor Compression prediction
+#   @option opts [Boolean] :tile Write a tiled tiff
+#   @option opts [Integer] :tile_width Tile width in pixels
+#   @option opts [Integer] :tile_height Tile height in pixels
+#   @option opts [Boolean] :pyramid Write a pyramidal tiff
+#   @option opts [Boolean] :miniswhite Use 0 for white in 1-bit images
+#   @option opts [Integer] :bitdepth Write as a 1, 2, 4 or 8 bit image
+#   @option opts [Vips::ForeignTiffResunit] :resunit Resolution unit
+#   @option opts [Float] :xres Horizontal resolution in pixels/mm
+#   @option opts [Float] :yres Vertical resolution in pixels/mm
+#   @option opts [Boolean] :bigtiff Write a bigtiff image
+#   @option opts [Boolean] :properties Write a properties document to IMAGEDESCRIPTION
+#   @option opts [Vips::RegionShrink] :region_shrink Method to shrink regions
+#   @option opts [Integer] :level Deflate (1-9, default 6) or ZSTD (1-22, default 9) compression level
+#   @option opts [Boolean] :lossless Enable WEBP lossless mode
+#   @option opts [Vips::ForeignDzDepth] :depth Pyramid depth
+#   @option opts [Boolean] :subifd Save pyr layers as sub-IFDs
+#   @option opts [Boolean] :premultiply Save with premultiplied alpha
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method fitssave(filename, **opts)
+#   Save image to fits file.
+#   @param filename [String] Filename to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method niftisave(filename, **opts)
+#   Save image to nifti file.
+#   @param filename [String] Filename to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method heifsave(filename, **opts)
+#   Save image in heif format.
+#   @param filename [String] Filename to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Vips::ForeignHeifCompression] :compression Compression format
+#   @option opts [Integer] :effort CPU effort
+#   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
+#   @option opts [Vips::ForeignHeifEncoder] :encoder Select encoder to use
+#   @option opts [String] :tune Tuning parameters
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method heifsave_buffer(**opts)
+#   Save image in heif format.
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Vips::ForeignHeifCompression] :compression Compression format
+#   @option opts [Integer] :effort CPU effort
+#   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
+#   @option opts [Vips::ForeignHeifEncoder] :encoder Select encoder to use
+#   @option opts [String] :tune Tuning parameters
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [VipsBlob] Buffer to save to
+
+# @!method heifsave_target(target, **opts)
+#   Save image in heif format.
+#   @param target [Vips::Target] Target to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :Q Q factor
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Vips::ForeignHeifCompression] :compression Compression format
+#   @option opts [Integer] :effort CPU effort
+#   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
+#   @option opts [Vips::ForeignHeifEncoder] :encoder Select encoder to use
+#   @option opts [String] :tune Tuning parameters
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method jxlsave(filename, **opts)
+#   Save image in jpeg-xl format.
+#   @param filename [String] Filename to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :tier Decode speed tier
+#   @option opts [Float] :distance Target butteraugli distance
+#   @option opts [Integer] :effort Encoding effort
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Integer] :Q Quality factor
+#   @option opts [Integer] :bitdepth Bit depth
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
+
+# @!method jxlsave_buffer(**opts)
+#   Save image in jpeg-xl format.
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :tier Decode speed tier
+#   @option opts [Float] :distance Target butteraugli distance
+#   @option opts [Integer] :effort Encoding effort
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Integer] :Q Quality factor
+#   @option opts [Integer] :bitdepth Bit depth
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [VipsBlob] Buffer to save to
+
+# @!method jxlsave_target(target, **opts)
+#   Save image in jpeg-xl format.
+#   @param target [Vips::Target] Target to save to
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :tier Decode speed tier
+#   @option opts [Float] :distance Target butteraugli distance
+#   @option opts [Integer] :effort Encoding effort
+#   @option opts [Boolean] :lossless Enable lossless compression
+#   @option opts [Integer] :Q Quality factor
+#   @option opts [Integer] :bitdepth Bit depth
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
+#   @return [nil] 
 
 # @!method magicksave(filename, **opts)
 #   Save file with imagemagick.
@@ -2050,9 +2518,11 @@ module Vips
 #   @option opts [Integer] :quality Quality to use
 #   @option opts [Boolean] :optimize_gif_frames Apply GIF frames optimization
 #   @option opts [Boolean] :optimize_gif_transparency Apply GIF transparency optimization
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [nil] 
 
 # @!method magicksave_buffer(**opts)
@@ -2062,69 +2532,12 @@ module Vips
 #   @option opts [Integer] :quality Quality to use
 #   @option opts [Boolean] :optimize_gif_frames Apply GIF frames optimization
 #   @option opts [Boolean] :optimize_gif_transparency Apply GIF transparency optimization
-#   @option opts [Boolean] :strip Strip all metadata from image
+#   @option opts [Integer] :bitdepth Number of bits per pixel
+#   @option opts [Vips::ForeignKeep] :keep Which metadata to retain
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Integer] :page_height Set page height for multipage save
+#   @option opts [String] :profile Filename of ICC profile to embed
 #   @return [VipsBlob] Buffer to save to
-
-# @!method fitssave(filename, **opts)
-#   Save image to fits file.
-#   @param filename [String] Filename to save to
-#   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [nil] 
-
-# @!method niftisave(filename, **opts)
-#   Save image to nifti file.
-#   @param filename [String] Filename to save to
-#   @param opts [Hash] Set of options
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [nil] 
-
-# @!method heifsave(filename, **opts)
-#   Save image in heif format.
-#   @param filename [String] Filename to save to
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :Q Q factor
-#   @option opts [Boolean] :lossless Enable lossless compression
-#   @option opts [Vips::ForeignHeifCompression] :compression Compression format
-#   @option opts [Integer] :effort CPU effort
-#   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [nil] 
-
-# @!method heifsave_buffer(**opts)
-#   Save image in heif format.
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :Q Q factor
-#   @option opts [Boolean] :lossless Enable lossless compression
-#   @option opts [Vips::ForeignHeifCompression] :compression Compression format
-#   @option opts [Integer] :effort CPU effort
-#   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [VipsBlob] Buffer to save to
-
-# @!method heifsave_target(target, **opts)
-#   Save image in heif format.
-#   @param target [Vips::Target] Target to save to
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :Q Q factor
-#   @option opts [Boolean] :lossless Enable lossless compression
-#   @option opts [Vips::ForeignHeifCompression] :compression Compression format
-#   @option opts [Integer] :effort CPU effort
-#   @option opts [Vips::ForeignSubsample] :subsample_mode Select chroma subsample operation mode
-#   @option opts [Boolean] :strip Strip all metadata from image
-#   @option opts [Array<Double>] :background Background value
-#   @option opts [Integer] :page_height Set page height for multipage save
-#   @return [nil] 
 
 # @!method self.thumbnail(filename, width, **opts)
 #   Generate thumbnail from file.
@@ -2136,9 +2549,10 @@ module Vips
 #   @option opts [Boolean] :no_rotate Don't use orientation tags to rotate image upright
 #   @option opts [Vips::Interesting] :crop Reduce to fill target rectangle, then crop
 #   @option opts [Boolean] :linear Reduce in linear light
-#   @option opts [String] :import_profile Fallback import profile
-#   @option opts [String] :export_profile Fallback export profile
+#   @option opts [String] :input_profile Fallback input profile
+#   @option opts [String] :output_profile Fallback output profile
 #   @option opts [Vips::Intent] :intent Rendering intent
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
 #   @return [Vips::Image] Output image
 
 # @!method self.thumbnail_buffer(buffer, width, **opts)
@@ -2152,9 +2566,10 @@ module Vips
 #   @option opts [Boolean] :no_rotate Don't use orientation tags to rotate image upright
 #   @option opts [Vips::Interesting] :crop Reduce to fill target rectangle, then crop
 #   @option opts [Boolean] :linear Reduce in linear light
-#   @option opts [String] :import_profile Fallback import profile
-#   @option opts [String] :export_profile Fallback export profile
+#   @option opts [String] :input_profile Fallback input profile
+#   @option opts [String] :output_profile Fallback output profile
 #   @option opts [Vips::Intent] :intent Rendering intent
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
 #   @return [Vips::Image] Output image
 
 # @!method thumbnail_image(width, **opts)
@@ -2166,9 +2581,10 @@ module Vips
 #   @option opts [Boolean] :no_rotate Don't use orientation tags to rotate image upright
 #   @option opts [Vips::Interesting] :crop Reduce to fill target rectangle, then crop
 #   @option opts [Boolean] :linear Reduce in linear light
-#   @option opts [String] :import_profile Fallback import profile
-#   @option opts [String] :export_profile Fallback export profile
+#   @option opts [String] :input_profile Fallback input profile
+#   @option opts [String] :output_profile Fallback output profile
 #   @option opts [Vips::Intent] :intent Rendering intent
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
 #   @return [Vips::Image] Output image
 
 # @!method self.thumbnail_source(source, width, **opts)
@@ -2182,9 +2598,10 @@ module Vips
 #   @option opts [Boolean] :no_rotate Don't use orientation tags to rotate image upright
 #   @option opts [Vips::Interesting] :crop Reduce to fill target rectangle, then crop
 #   @option opts [Boolean] :linear Reduce in linear light
-#   @option opts [String] :import_profile Fallback import profile
-#   @option opts [String] :export_profile Fallback export profile
+#   @option opts [String] :input_profile Fallback input profile
+#   @option opts [String] :output_profile Fallback output profile
 #   @option opts [Vips::Intent] :intent Rendering intent
+#   @option opts [Vips::FailOn] :fail_on Error level to fail on
 #   @return [Vips::Image] Output image
 
 # @!method mapim(index, **opts)
@@ -2192,6 +2609,9 @@ module Vips
 #   @param index [Vips::Image] Index pixels with this
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Interpolate] :interpolate Interpolate pixels with this
+#   @option opts [Array<Double>] :background Background value
+#   @option opts [Boolean] :premultiplied Images have premultiplied alpha
+#   @option opts [Vips::Extend] :extend How to generate the extra pixels
 #   @return [Vips::Image] Output image
 
 # @!method shrink(hshrink, vshrink, **opts)
@@ -2199,18 +2619,21 @@ module Vips
 #   @param hshrink [Float] Horizontal shrink factor
 #   @param vshrink [Float] Vertical shrink factor
 #   @param opts [Hash] Set of options
+#   @option opts [Boolean] :ceil Round-up output dimensions
 #   @return [Vips::Image] Output image
 
 # @!method shrinkh(hshrink, **opts)
 #   Shrink an image horizontally.
 #   @param hshrink [Integer] Horizontal shrink factor
 #   @param opts [Hash] Set of options
+#   @option opts [Boolean] :ceil Round-up output dimensions
 #   @return [Vips::Image] Output image
 
 # @!method shrinkv(vshrink, **opts)
 #   Shrink an image vertically.
 #   @param vshrink [Integer] Vertical shrink factor
 #   @param opts [Hash] Set of options
+#   @option opts [Boolean] :ceil Round-up output dimensions
 #   @return [Vips::Image] Output image
 
 # @!method reduceh(hshrink, **opts)
@@ -2218,6 +2641,7 @@ module Vips
 #   @param hshrink [Float] Horizontal shrink factor
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Kernel] :kernel Resampling kernel
+#   @option opts [Float] :gap Reducing gap
 #   @return [Vips::Image] Output image
 
 # @!method reducev(vshrink, **opts)
@@ -2225,6 +2649,7 @@ module Vips
 #   @param vshrink [Float] Vertical shrink factor
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Kernel] :kernel Resampling kernel
+#   @option opts [Float] :gap Reducing gap
 #   @return [Vips::Image] Output image
 
 # @!method reduce(hshrink, vshrink, **opts)
@@ -2233,6 +2658,7 @@ module Vips
 #   @param vshrink [Float] Vertical shrink factor
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Kernel] :kernel Resampling kernel
+#   @option opts [Float] :gap Reducing gap
 #   @return [Vips::Image] Output image
 
 # @!method quadratic(coeff, **opts)
@@ -2261,7 +2687,7 @@ module Vips
 #   Similarity transform of an image.
 #   @param opts [Hash] Set of options
 #   @option opts [Float] :scale Scale by this factor
-#   @option opts [Float] :angle Rotate anticlockwise by this many degrees
+#   @option opts [Float] :angle Rotate clockwise by this many degrees
 #   @option opts [Vips::Interpolate] :interpolate Interpolate pixels with this
 #   @option opts [Array<Double>] :background Background value
 #   @option opts [Float] :odx Horizontal output displacement
@@ -2272,7 +2698,7 @@ module Vips
 
 # @!method rotate(angle, **opts)
 #   Rotate an image by a number of degrees.
-#   @param angle [Float] Rotate anticlockwise by this many degrees
+#   @param angle [Float] Rotate clockwise by this many degrees
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Interpolate] :interpolate Interpolate pixels with this
 #   @option opts [Array<Double>] :background Background value
@@ -2287,6 +2713,7 @@ module Vips
 #   @param scale [Float] Scale image by this factor
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Kernel] :kernel Resampling kernel
+#   @option opts [Float] :gap Reducing gap
 #   @option opts [Float] :vscale Vertical scale image by this factor
 #   @return [Vips::Image] Output image
 
@@ -2295,6 +2722,26 @@ module Vips
 #   @param space [Vips::Interpretation] Destination color space
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Interpretation] :source_space Source color space
+#   @return [Vips::Image] Output image
+
+# @!method Oklab2Oklch(**opts)
+#   Transform oklab to oklch.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method Oklch2Oklab(**opts)
+#   Transform oklch to oklab.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method Oklab2XYZ(**opts)
+#   Transform oklab to xyz.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method XYZ2Oklab(**opts)
+#   Transform xyz to oklab.
+#   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method Lab2XYZ(**opts)
@@ -2394,6 +2841,17 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
+# @!method sRGB2scRGB(**opts)
+#   Convert an srgb image to scrgb.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method scRGB2BW(**opts)
+#   Convert scrgb to bw.
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :depth Output device space depth in bits
+#   @return [Vips::Image] Output image
+
 # @!method sRGB2HSV(**opts)
 #   Transform srgb to hsv.
 #   @param opts [Hash] Set of options
@@ -2402,6 +2860,12 @@ module Vips
 # @!method HSV2sRGB(**opts)
 #   Transform hsv to srgb.
 #   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method scRGB2sRGB(**opts)
+#   Convert scrgb to srgb.
+#   @param opts [Hash] Set of options
+#   @option opts [Integer] :depth Output device space depth in bits
 #   @return [Vips::Image] Output image
 
 # @!method icc_import(**opts)
@@ -2436,6 +2900,11 @@ module Vips
 #   @option opts [Integer] :depth Output device space depth in bits
 #   @return [Vips::Image] Output image
 
+# @!method uhdr2scRGB(**opts)
+#   Transform uhdr to scrgb.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
 # @!method dE76(right, **opts)
 #   Calculate de76.
 #   @param right [Vips::Image] Right-hand input image
@@ -2452,23 +2921,6 @@ module Vips
 #   Calculate decmc.
 #   @param right [Vips::Image] Right-hand input image
 #   @param opts [Hash] Set of options
-#   @return [Vips::Image] Output image
-
-# @!method sRGB2scRGB(**opts)
-#   Convert an srgb image to scrgb.
-#   @param opts [Hash] Set of options
-#   @return [Vips::Image] Output image
-
-# @!method scRGB2BW(**opts)
-#   Convert scrgb to bw.
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :depth Output device space depth in bits
-#   @return [Vips::Image] Output image
-
-# @!method scRGB2sRGB(**opts)
-#   Convert an scrgb image to srgb.
-#   @param opts [Hash] Set of options
-#   @option opts [Integer] :depth Output device space depth in bits
 #   @return [Vips::Image] Output image
 
 # @!method CMYK2XYZ(**opts)
@@ -2491,7 +2943,7 @@ module Vips
 #   Map an image though a lut.
 #   @param lut [Vips::Image] Look-up table image
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :band apply one-band lut to this band of in
+#   @option opts [Integer] :band Apply one-band lut to this band of in
 #   @return [Vips::Image] Output image
 
 # @!method case(cases, **opts)
@@ -2604,7 +3056,7 @@ module Vips
 #   @return [Vips::Image] Output image
 
 # @!method convsep(mask, **opts)
-#   Seperable convolution operation.
+#   Separable convolution operation.
 #   @param mask [Vips::Image] Input matrix image
 #   @param opts [Hash] Set of options
 #   @option opts [Vips::Precision] :precision Convolve with this precision
@@ -2650,16 +3102,26 @@ module Vips
 #   @option opts [Vips::Precision] :precision Convolve with this precision
 #   @return [Vips::Image] Output image
 
+# @!method sobel(**opts)
+#   Sobel edge detector.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method scharr(**opts)
+#   Scharr edge detector.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
+# @!method prewitt(**opts)
+#   Prewitt edge detector.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output image
+
 # @!method canny(**opts)
 #   Canny edge detector.
 #   @param opts [Hash] Set of options
 #   @option opts [Float] :sigma Sigma of Gaussian
 #   @option opts [Vips::Precision] :precision Convolve with this precision
-#   @return [Vips::Image] Output image
-
-# @!method sobel(**opts)
-#   Sobel edge detector.
-#   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
 # @!method fwfft(**opts)
@@ -2714,7 +3176,7 @@ module Vips
 # @!method labelregions(**opts)
 #   Label regions in an image.
 #   @param opts [Hash] Set of options
-#   @option opts [Integer] :segments Output Number of discrete contigious regions
+#   @option opts [Integer] :segments Output Number of discrete contiguous regions
 #   @return [Vips::Image, Hash<Symbol => Object>] Mask of region labels, Hash of optional output items
 
 # @!method fill_nearest(**opts)
@@ -2772,9 +3234,9 @@ module Vips
 #   @option opts [Vips::Image] :test Test pixels in this image
 #   @option opts [Boolean] :equal DrawFlood while equal to edge
 #   @option opts [Integer] :left Output Left edge of modified area
-#   @option opts [Integer] :top Output top edge of modified area
-#   @option opts [Integer] :width Output width of modified area
-#   @option opts [Integer] :height Output height of modified area
+#   @option opts [Integer] :top Output Top edge of modified area
+#   @option opts [Integer] :width Output Width of modified area
+#   @option opts [Integer] :height Output Height of modified area
 #   @return [Vips::Image, Hash<Symbol => Object>] Image to draw on, Hash of optional output items
 
 # @!method draw_image(sub, x, y, **opts)
@@ -2844,11 +3306,16 @@ module Vips
 #   @option opts [Boolean] :search Search to improve tie-points
 #   @option opts [Vips::Interpolate] :interpolate Interpolate pixels with this
 #   @option opts [Integer] :mblend Maximum blend size
-#   @option opts [Integer] :bandno Band to search for features on
 #   @return [Vips::Image] Output image
 
 # @!method matrixinvert(**opts)
-#   Invert an matrix.
+#   Invert a matrix.
+#   @param opts [Hash] Set of options
+#   @return [Vips::Image] Output matrix
+
+# @!method matrixmultiply(right, **opts)
+#   Multiply two matrices.
+#   @param right [Vips::Image] Second matrix to multiply
 #   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output matrix
 
@@ -2875,6 +3342,13 @@ module Vips
 #   @param opts [Hash] Set of options
 #   @option opts [Float] :gamma Image gamma
 #   @option opts [Boolean] :int_output Integer output
+#   @return [Vips::Image] Output image
+
+# @!method remosaic(old_str, new_str, **opts)
+#   Rebuild an mosaiced image.
+#   @param old_str [String] Search for this string
+#   @param new_str [String] And swap for this string
+#   @param opts [Hash] Set of options
 #   @return [Vips::Image] Output image
 
   end

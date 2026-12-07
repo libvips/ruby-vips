@@ -12,10 +12,12 @@ module Vips
   attach_function :vips_image_new_matrix_from_array,
     [:int, :int, :pointer, :int], :pointer
 
-  attach_function :vips_image_copy_memory, [:pointer], :pointer
+  # copy_memory evaluates the pipeline, so release the GVL while it runs
+  attach_function :vips_image_copy_memory, [:pointer], :pointer,
+    blocking: true
 
-  attach_function :vips_image_set_progress, [:pointer, :bool], :void
-  attach_function :vips_image_set_kill, [:pointer, :bool], :void
+  attach_function :vips_image_set_progress, [:pointer, :int], :void
+  attach_function :vips_image_set_kill, [:pointer, :int], :void
 
   attach_function :vips_filename_get_filename, [:string], :pointer
   attach_function :vips_filename_get_options, [:string], :pointer
@@ -30,8 +32,9 @@ module Vips
     attach_function :vips_foreign_find_save_target, [:string], :string
   end
 
+  # write_to_memory evaluates the pipeline, so release the GVL while it runs
   attach_function :vips_image_write_to_memory,
-    [:pointer, SizeStruct.ptr], :pointer
+    [:pointer, SizeStruct.ptr], :pointer, blocking: true
 
   attach_function :vips_image_get_typeof, [:pointer, :string], :GType
   attach_function :vips_image_get,
@@ -48,6 +51,10 @@ module Vips
 
   if Vips.at_least_libvips?(8, 6)
     attach_function :vips_addalpha, [:pointer, :pointer, :varargs], :int
+  end
+
+  if Vips.at_least_libvips?(8, 18)
+    attach_function :vips_image_get_gainmap, [:pointer], :pointer
   end
 
   # move these three lines to mutableimage when we finally remove set and
@@ -114,12 +121,12 @@ module Vips
     end
 
     def self.complex? format
-      format_number = GObject::GValue.from_nick BAND_FORMAT_TYPE, format
+      format_number = GObject::GValue.enum_from_nick BAND_FORMAT_TYPE, format
       Vips.vips_band_format_iscomplex(format_number) != 0
     end
 
     def self.float? format
-      format_number = GObject::GValue.from_nick BAND_FORMAT_TYPE, format
+      format_number = GObject::GValue.enum_from_nick BAND_FORMAT_TYPE, format
       Vips.vips_band_format_isfloat(format_number) != 0
     end
 
@@ -138,14 +145,14 @@ module Vips
           image = image.cast :float
         end
 
-        new_format = image.format == :double ? :dpcomplex : :complex
+        new_format = (image.format == :double) ? :dpcomplex : :complex
         image = image.copy format: new_format, bands: image.bands / 2
       end
 
       image = block.call(image)
 
       unless Image.complex? original_format
-        new_format = image.format == :dpcomplex ? :double : :float
+        new_format = (image.format == :dpcomplex) ? :double : :float
         image = image.copy format: new_format, bands: image.bands * 2
       end
 
@@ -380,7 +387,7 @@ module Vips
         size = data.bytesize
       end
 
-      format_number = GObject::GValue.from_nick BAND_FORMAT_TYPE, format
+      format_number = GObject::GValue.enum_from_nick BAND_FORMAT_TYPE, format
       vi = Vips.vips_image_new_from_memory data, size,
         width, height, bands, format_number
       raise Vips::Error if vi.null?
@@ -405,7 +412,7 @@ module Vips
     # @param format [Symbol] band format
     # @return [Image] the loaded image
     def self.new_from_memory_copy data, width, height, bands, format
-      format_number = GObject::GValue.from_nick BAND_FORMAT_TYPE, format
+      format_number = GObject::GValue.enum_from_nick BAND_FORMAT_TYPE, format
 
       if data.is_a?(FFI::Pointer)
         if data.size == UNKNOWN_POINTER_SIZE
@@ -458,15 +465,23 @@ module Vips
       loader = Vips.vips_foreign_find_load_source source
       raise Vips::Error if loader.nil?
 
-      Vips::Operation.call loader, [source], opts, option_string
+      result = Vips::Operation.call loader, [source], opts, option_string
+
+      # keep a secret ref to the source object ... the libvips loader will
+      # keep a ref to the C source object, but we need the ruby wrapper object
+      # to stay alive too
+      result.references << source
+
+      result
     end
 
     def self.matrix_from_array width, height, array
       ptr = FFI::MemoryPointer.new :double, array.length
       ptr.write_array_of_double array
-      image = Vips.vips_image_new_matrix_from_array width, height,
+      img_ptr = Vips.vips_image_new_matrix_from_array width, height,
         ptr, array.length
-      Vips::Image.new image
+      raise Vips::Error if img_ptr.null?
+      Vips::Image.new img_ptr
     end
 
     # Create a new Image from a 1D or 2D array. A 1D array becomes an
@@ -527,7 +542,6 @@ module Vips
       end
 
       image = Vips::Image.matrix_from_array width, height, array
-      raise Vips::Error if image.nil?
 
       image.mutate do |mutable|
         # be careful to set them as double
@@ -697,7 +711,7 @@ module Vips
     def write_to_memory
       len = Vips::SizeStruct.new
       ptr = Vips.vips_image_write_to_memory self, len
-      raise Vips::Error if ptr.nil?
+      raise Vips::Error if ptr.null?
 
       # wrap up as an autopointer
       ptr = FFI::AutoPointer.new(ptr, GLib::G_FREE)
@@ -713,7 +727,7 @@ module Vips
     # @see Object#signal_connect
     # @param state [Boolean] progress signalling state
     def set_progress state
-      Vips.vips_image_set_progress self, state
+      Vips.vips_image_set_progress(self, state ? 1 : 0)
     end
 
     # Kill computation of this time.
@@ -724,7 +738,7 @@ module Vips
     # @see Object#signal_connect
     # @param kill [Boolean] stop computation
     def set_kill kill
-      Vips.vips_image_set_kill self, kill
+      Vips.vips_image_set_kill(self, kill ? 1 : 0)
     end
 
     # Get the `GType` of a metadata field. The result is 0 if no such field
@@ -794,8 +808,33 @@ module Vips
       names
     end
 
+    # Get the gainmap (if any) from an image.
+    #
+    # After modifying the gainmap, you should write it back to the image in a
+    # mutable block, see [#mutate], in the field "gainmap".
+    #
+    # For example:
+    #
+    # ```ruby
+    # gainmap = image.get_gainmap
+    # unless gainmap.nil?
+    #   new_gainmap = gainmap.crop left, top, width, height
+    #   image = image.mutate do |x|
+    #     x.set_type! Vips::IMAGE_TYPE, "gainmap", new_gainmap
+    #   end
+    # end
+    # ```
+    #
+    # @return [Image] the gainmap image, or nil
+    def get_gainmap
+      if Vips.at_least_libvips?(8, 18)
+        vi = Vips.vips_image_get_gainmap self
+        Image.new(vi) unless vi.null?
+      end
+    end
+
     # Mutate an image with a block. Inside the block, you can call methods
-    # which modify the image, such as setting or removing metadata, or
+    # which modify the image, such as setting or removing metadata or
     # modifying pixels.
     #
     # For example:
@@ -970,7 +1009,7 @@ module Vips
       # @return [Image] new image
       def add_alpha
         ptr = GenericPtr.new
-        result = Vips.vips_addalpha self, ptr
+        result = Vips.vips_addalpha self, ptr, :pointer, nil
         raise Vips::Error if result != 0
 
         Vips::Image.new ptr[:value]
@@ -985,8 +1024,10 @@ module Vips
     #
     # @return [Image] new memory image
     def copy_memory
-      new_image = Vips.vips_image_copy_memory self
-      Vips::Image.new new_image
+      ptr = Vips.vips_image_copy_memory self
+      raise Vips::Error if ptr.null?
+
+      Vips::Image.new ptr
     end
 
     # Draw a point on an image.
@@ -1003,8 +1044,7 @@ module Vips
     # @param other [Image, Real, Array<Real>] Thing to add to self
     # @return [Image] result of addition
     def + other
-      other.is_a?(Vips::Image) ?
-          add(other) : linear(1, other)
+      other.is_a?(Vips::Image) ? add(other) : linear(1, other)
     end
 
     # Subtract an image, constant or array.
@@ -1021,8 +1061,7 @@ module Vips
     # @param other [Image, Real, Array<Real>] Thing to multiply by self
     # @return [Image] result of multiplication
     def * other
-      other.is_a?(Vips::Image) ?
-          multiply(other) : linear(other, 0)
+      other.is_a?(Vips::Image) ? multiply(other) : linear(other, 0)
     end
 
     # Divide an image, constant or array.
@@ -1039,8 +1078,7 @@ module Vips
     # @param other [Image, Real, Array<Real>] self modulo this
     # @return [Image] result of modulo
     def % other
-      other.is_a?(Vips::Image) ?
-          remainder(other) : remainder_const(other)
+      other.is_a?(Vips::Image) ? remainder(other) : remainder_const(other)
     end
 
     # Raise to power of an image, constant or array.
@@ -1170,11 +1208,7 @@ module Vips
     # @return [Image] result of inequality
     def != other
       # for equality, we must allow tests against nil
-      if other.nil?
-        true
-      else
-        call_enum "relational", other, :noteq
-      end
+      other.nil? || call_enum("relational", other, :noteq)
     end
 
     # Fetch bands using a number or a range
@@ -1316,7 +1350,7 @@ module Vips
       end
 
       mode = mode.map do |x|
-        GObject::GValue.from_nick Vips::BLEND_MODE_TYPE, x
+        GObject::GValue.enum_from_nick Vips::BLEND_MODE_TYPE, x
       end
 
       Vips::Image.composite([self] + overlay, mode, **opts)

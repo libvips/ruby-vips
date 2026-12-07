@@ -1,9 +1,5 @@
 require "spec_helper"
 
-def has_jpeg?
-  Vips.type_find("VipsOperation", "jpegload") != nil
-end
-
 RSpec.describe Vips::Image do
   it "can save an image to a file" do
     filename = timg "x.v"
@@ -78,6 +74,24 @@ RSpec.describe Vips::Image do
     expect(x.height).to eq(16)
     expect(x.bands).to eq(1)
     expect(x.avg).to eq(128)
+  end
+
+  it "will raise VipsError for invalid image files" do
+    img = Vips::Image.new_from_file simg("coffee.gif")
+    expect { img.write_to_memory }.to raise_exception(Vips::Error)
+  end
+
+  it "can copy an image to memory" do
+    image = (Vips::Image.black(16, 16) + 128).copy_memory
+
+    expect(image.width).to eq(16)
+    expect(image.height).to eq(16)
+    expect(image.avg).to eq(128)
+  end
+
+  it "will raise VipsError if copy_memory fails" do
+    img = Vips::Image.new_from_file simg("coffee.gif")
+    expect { img.copy_memory }.to raise_exception(Vips::Error)
   end
 
   it "throws an error when trying to load an image from memory with unknown size" do
@@ -722,6 +736,32 @@ RSpec.describe Vips::Image do
       y = x.get_fields
       expect(y.length).to be > 10
       expect(y[0]).to eq("width")
+    end
+  end
+
+  # added in 8.18
+  if has_uhdr?
+    it "can modify gainmaps" do
+      # test the example code in image.rb doc comment for get_gainmap
+      def modify_gainmap image
+        gainmap = image.get_gainmap
+        unless gainmap.nil?
+          new_gainmap = gainmap.crop 0, 0, 10, 10
+          image = image.mutate do |x|
+            x.set_type! Vips::IMAGE_TYPE, "gainmap", new_gainmap
+          end
+        end
+
+        image
+      end
+
+      image = Vips::Image.new_from_file simg "ultra-hdr.jpg"
+      image = modify_gainmap image
+      buffer = image.write_to_buffer ".jpg"
+      image2 = Vips::Image.new_from_buffer buffer, ""
+      gainmap2 = image2.get_gainmap
+
+      expect(gainmap2.width).to eq(10)
     end
   end
 

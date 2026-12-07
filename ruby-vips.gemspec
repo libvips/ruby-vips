@@ -30,17 +30,18 @@ Gem::Specification.new do |spec|
   spec.extra_rdoc_files = %w[LICENSE.txt README.md TODO]
 
   spec.files = `git ls-files -z`.split("\x0").reject do |f|
-    f.match(%r{^(test|spec|features)/})
+    f.match(%r{^(test|spec|features|\.github)/})
   end
 
   spec.required_ruby_version = ">= 2.0.0"
 
   spec.add_runtime_dependency "ffi", ["~> 1.12"]
+  spec.add_runtime_dependency "logger"
 
-  spec.add_development_dependency "rake", ["~> 12.0"]
+  spec.add_development_dependency "rake", [">= 12.0"]
   spec.add_development_dependency "rspec", ["~> 3.3"]
   spec.add_development_dependency "yard", ["~> 0.9.11"]
-  spec.add_development_dependency "bundler", [">= 1.0", "< 3"]
+  spec.add_development_dependency "bundler", [">= 1.0"]
 
   if Gem.ruby_version >= Gem::Version.new("2.2")
     spec.add_development_dependency "standard"

@@ -22,6 +22,18 @@ def timg(name)
   File.join(@temp_dir, name)
 end
 
+def has_jpeg?
+  Vips.type_find("VipsOperation", "jpegload") != 0
+end
+
+def has_svg?
+  Vips.type_find("VipsOperation", "svgload") != 0
+end
+
+def has_uhdr?
+  Vips.type_find("VipsOperation", "uhdrload") != 0
+end
+
 RSpec.configure do |config|
   config.around do |example|
     Dir.mktmpdir("ruby-vips-spec-") do |dir|

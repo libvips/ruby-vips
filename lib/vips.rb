@@ -23,13 +23,47 @@ require "logger"
 # windows:
 #   The ABI number must be included, but with a hyphen. ffi does not add a
 #   "lib" prefix or a ".dll" suffix.
-def library_name(name, abi_number)
-  if FFI::Platform.windows?
-    "lib#{name}-#{abi_number}.dll"
-  elsif FFI::Platform.mac?
-    "#{name}.#{abi_number}"
-  else
-    "#{name}.so.#{abi_number}"
+module FFI
+  def self.library_name(name, abi_number)
+    if Platform.windows?
+      "lib#{name}-#{abi_number}.dll"
+    elsif Platform.mac?
+      "#{name}.#{abi_number}"
+    else
+      "#{name}.so.#{abi_number}"
+    end
+  end
+end
+
+# we can sometimes get dependent libraries from libvips -- either the platform
+# will open dependencies for us automatically, or the libvips binary has been
+# built to includes all main dependencies (common on windows, can happen
+# elsewhere)
+#
+# we must get glib functions from libvips if we can, since it will be the
+# one that libvips itself is using, and they will share runtime types
+module Vips
+  extend FFI::Library
+
+  ffi_lib FFI.library_name("vips", 42)
+
+  begin
+    attach_function :g_malloc, [:size_t], :pointer
+    @@is_unified = true
+  rescue FFI::NotFoundError
+    @@is_unified = false
+  rescue RuntimeError
+    warn "ruby-vips RuntimeError"
+    warn "\tFFI has been able to load a library, but unable to call"
+    warn "\ta known function in that library. You may have"
+    warn "\twrite-execute protection enabled, preventing FFI from"
+    warn "\tmaking wrappers for function dispatch."
+    warn "\tSee https://github.com/libvips/ruby-vips/issues/439"
+    raise
+  end
+
+  def self.unified?
+    @@is_unified
   end
 end
 
@@ -42,7 +76,11 @@ module GLib
 
   extend FFI::Library
 
-  ffi_lib library_name("glib-2.0", 0)
+  if Vips.unified?
+    ffi_lib FFI.library_name("vips", 42)
+  else
+    ffi_lib FFI.library_name("glib-2.0", 0)
+  end
 
   attach_function :g_malloc, [:size_t], :pointer
 
@@ -134,7 +172,11 @@ end
 module GObject
   extend FFI::Library
 
-  ffi_lib library_name("gobject-2.0", 0)
+  if Vips.unified?
+    ffi_lib FFI.library_name("vips", 42)
+  else
+    ffi_lib FFI.library_name("gobject-2.0", 0)
+  end
 
   # we can't just use ulong, windows has different int sizing rules
   if FFI::Platform::ADDRESS_SIZE == 64
@@ -411,7 +453,7 @@ require "vips/gvalue"
 # It examines libvips and writes a summary of each operation and the arguments
 # and options that that operation expects.
 #
-# Use the [C API # docs](https://libvips.github.io/libvips/API/current)
+# Use the [C API docs](https://www.libvips.org/API/current/)
 # for more detail.
 #
 # # Enums
@@ -419,6 +461,19 @@ require "vips/gvalue"
 # The libvips enums, such as `VipsBandFormat` appear in ruby-vips as Symbols
 # like `:uchar`. They are documented as a set of classes for convenience, see
 # {Vips::BandFormat}, for example.
+#
+# # Flags
+#
+# Some operations take a set of flags as an argument, for example
+# {Image#pngsave} can be given a set of filters to use. These are documented
+# as a set of classes, see {Vips::ForeignPngFilter}, for
+# example.
+#
+# You can set flag arguments with an array of symbols, perhaps:
+#
+# ```ruby
+# image.pngsave "x.png", filter: [:sub, :up]
+# ```
 #
 # # Draw operations
 #
@@ -568,9 +623,7 @@ require "vips/gvalue"
 # {Image#median}.
 
 module Vips
-  extend FFI::Library
-
-  ffi_lib library_name("vips", 42)
+  # we've already opened the libvips library
 
   LOG_DOMAIN = "VIPS"
   GLib.set_log_domain LOG_DOMAIN
@@ -777,6 +830,31 @@ module Vips
     minor = version(1)
 
     major > x || (major == x && minor >= y)
+  end
+
+  if at_least_libvips?(8, 13)
+    attach_function :vips_block_untrusted_set, [:int], :void
+    attach_function :vips_operation_block_set, [:string, :int], :void
+
+    # Block/unblock all untrusted operations from running.
+    # Use `vips -l` at the command-line to see the class hierarchy and which operations are marked as untrusted.
+    def self.block_untrusted(state)
+      vips_block_untrusted_set(state ? 1 : 0)
+    end
+
+    # Block/unblock all operations in the libvips class hierarchy at specified *operation_name* and below.
+    #
+    # For example this will block all loaders except JPEG
+    #
+    #   Vips.block("VipsForeignLoad", true);
+    #   Vips.block("VipsForeignLoadJpeg", false)
+    #
+    # Use `vips -l` at the command-line to see the class hierarchy.
+    # This call does nothing if the named operation is not found.
+    #
+    def self.block(operation_name, state)
+      vips_operation_block_set(operation_name, state ? 1 : 0)
+    end
   end
 
   # Get a list of all supported file suffixes.

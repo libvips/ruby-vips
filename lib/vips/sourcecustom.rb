@@ -47,7 +47,7 @@ module Vips
       pointer = Vips.vips_source_custom_new
       raise Vips::Error if pointer.null?
 
-      super pointer
+      super(pointer)
     end
 
     # The block is executed to read data from the source. The interface is
@@ -60,7 +60,7 @@ module Vips
     def on_read &block
       signal_connect "read" do |buf, len|
         chunk = block.call len
-        return 0 if chunk.nil?
+        next 0 if chunk.nil?
         bytes_read = chunk.bytesize
         buf.put_bytes(0, chunk, 0, bytes_read)
         chunk.clear

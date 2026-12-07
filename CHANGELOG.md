@@ -2,12 +2,57 @@
 
 ## master
 
+* raise Vips::Error if `copy_memory` fails [VitaliiLazebnyi]
+* `Source.new_from_memory` keeps a reference to the memory area [jeremy]
+* release the GVL during `copy_memory` and `write_to_memory` [andrewfader]
+* release the GVL during `Region#fetch` [janko]
+* try to catch and warn about ffi startup failures [paulschreiber] 
+
+## Version 2.3.0 (2025-12-10)
+
+* move library_name out of the global namespace and into FFI [jcupitt]
+* update docs for libvips 8.18 [jcupitt]
+* add Image#get_gainmap [jcupitt]
+* version bump to 2.3
+
+## Version 2.2.5 (2025-08-20)
+
+* improve NULL pointer handling [dloebl]
+* improve GFlags argument handling [jcupitt]
+* add missing flag and enum docs [jcupitt]
+
+## Version 2.2.4 (2025-06-05)
+
+* fix write to target test with libvips 8.17 [jcupitt]
+* update docs for libvips 8.17 [jcupitt]
+
+## Version 2.2.3 (2025-02-06)
+
+* fix `Image#add_alpha()` with libvips 8.16 [kleisauke]
+* fix FFI function definitions for `gboolean` parameters [kleisauke]
+
+## Version 2.2.2 (2024-07-17)
+
+* fix compat with unified (semistatic) libvips binaries [kleisauke]
+
+## Version 2.2.1 (2024-02-21)
+
+* add `Vips.block_untrusted` method to block all untrusted operations. Only for libvips >= 8.13. [Docs](https://www.libvips.org/API/current/func.block_untrusted_set.html). [#382](https://github.com/libvips/ruby-vips/pull/382) [aglushkov](https://github.com/aglushkov)
+* add `Vips.block` method to block specific operation. Only for libvips >= 8.13. [Docs](https://www.libvips.org/API/current/type_func.Operation.block_set.html). [#382](https://github.com/libvips/ruby-vips/pull/382) [aglushkov](https://github.com/aglushkov)
+* `new_from_source` keeps a ref to the source object [taylorthurlow]
+* some fixes to object references system
+
+## Version 2.2.0 (2023-10-18)
+
 * add `draw_point!` [jcupitt]
 * add `Vips.tracked_*` for getting file and memory metrics [jeremy]
 * add `Vips.cache_*` for getting cache settings [jeremy]
 * add `Vips.vector?` to get/set SIMD status [jeremy]
 * add `Vips.concurrency` to get/set threadpool size [jeremy]
 * add `Vips.concurrency_default` to get the default threadpool size [jeremy]
+* fix targetcustom spec test with libvips 8.13 [lucaskanashiro]
+* add ruby 3.2 to CI [petergoldstein]
+* update docs for libvips 8.15 [jcupitt]
 
 ## Version 2.1.4 (2021-10-28)
 
