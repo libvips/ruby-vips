@@ -53,12 +53,12 @@ module Vips
   rescue FFI::NotFoundError
     @@is_unified = false
   rescue RuntimeError
-    $stderr.puts "ruby-vips RuntimeError"
-    $stderr.puts "\tFFI has been able to load a library, but unable to call"
-    $stderr.puts "\ta known function in that library. You may have"
-    $stderr.puts "\twrite-execute protection enabled, preventing FFI from"
-    $stderr.puts "\tmaking wrappers for function dispatch."
-    $stderr.puts "\tSee https://github.com/libvips/ruby-vips/issues/439"
+    warn "ruby-vips RuntimeError"
+    warn "\tFFI has been able to load a library, but unable to call"
+    warn "\ta known function in that library. You may have"
+    warn "\twrite-execute protection enabled, preventing FFI from"
+    warn "\tmaking wrappers for function dispatch."
+    warn "\tSee https://github.com/libvips/ruby-vips/issues/439"
     raise
   end
 

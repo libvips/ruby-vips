@@ -12,7 +12,9 @@ module Vips
   attach_function :vips_image_new_matrix_from_array,
     [:int, :int, :pointer, :int], :pointer
 
-  attach_function :vips_image_copy_memory, [:pointer], :pointer
+  # copy_memory evaluates the pipeline, so release the GVL while it runs
+  attach_function :vips_image_copy_memory, [:pointer], :pointer,
+    blocking: true
 
   attach_function :vips_image_set_progress, [:pointer, :int], :void
   attach_function :vips_image_set_kill, [:pointer, :int], :void
@@ -30,8 +32,9 @@ module Vips
     attach_function :vips_foreign_find_save_target, [:string], :string
   end
 
+  # write_to_memory evaluates the pipeline, so release the GVL while it runs
   attach_function :vips_image_write_to_memory,
-    [:pointer, SizeStruct.ptr], :pointer
+    [:pointer, SizeStruct.ptr], :pointer, blocking: true
 
   attach_function :vips_image_get_typeof, [:pointer, :string], :GType
   attach_function :vips_image_get,
@@ -1017,8 +1020,10 @@ module Vips
     #
     # @return [Image] new memory image
     def copy_memory
-      new_image = Vips.vips_image_copy_memory self
-      Vips::Image.new new_image
+      ptr = Vips.vips_image_copy_memory self
+      raise Vips::Error if ptr.null?
+
+      Vips::Image.new ptr
     end
 
     # Draw a point on an image.
@@ -1035,8 +1040,7 @@ module Vips
     # @param other [Image, Real, Array<Real>] Thing to add to self
     # @return [Image] result of addition
     def + other
-      other.is_a?(Vips::Image) ?
-          add(other) : linear(1, other)
+      other.is_a?(Vips::Image) ? add(other) : linear(1, other)
     end
 
     # Subtract an image, constant or array.
@@ -1053,8 +1057,7 @@ module Vips
     # @param other [Image, Real, Array<Real>] Thing to multiply by self
     # @return [Image] result of multiplication
     def * other
-      other.is_a?(Vips::Image) ?
-          multiply(other) : linear(other, 0)
+      other.is_a?(Vips::Image) ? multiply(other) : linear(other, 0)
     end
 
     # Divide an image, constant or array.
@@ -1071,8 +1074,7 @@ module Vips
     # @param other [Image, Real, Array<Real>] self modulo this
     # @return [Image] result of modulo
     def % other
-      other.is_a?(Vips::Image) ?
-          remainder(other) : remainder_const(other)
+      other.is_a?(Vips::Image) ? remainder(other) : remainder_const(other)
     end
 
     # Raise to power of an image, constant or array.
