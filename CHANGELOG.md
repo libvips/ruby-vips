@@ -6,6 +6,7 @@
 * `Source.new_from_memory` keeps a reference to the memory area [jeremy]
 * release the GVL during `copy_memory` and `write_to_memory` [andrewfader]
 * release the GVL during `Region#fetch` [janko]
+* try to catch and warn about ffi startup failures [paulschreiber] 
 
 ## Version 2.3.0 (2025-12-10)
 
