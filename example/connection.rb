@@ -35,7 +35,7 @@ target.on_seek do |offset, whence|
 end
 target.on_end do 
   puts "target: ending"
-  byte_target.close 
+  0
 end
 
 image = Vips::Image.new_from_source source, "", access: :sequential
