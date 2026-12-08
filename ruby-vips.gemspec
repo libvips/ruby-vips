@@ -32,7 +32,7 @@ Gem::Specification.new do |spec|
   spec.files = `git ls-files -z lib CHANGELOG.md LICENSE.txt README.md`
     .split("\x0")
 
-  spec.required_ruby_version = ">= 2.0.0"
+  spec.required_ruby_version = ">= 2.5"
 
   spec.add_runtime_dependency "ffi", ["~> 1.12"]
   spec.add_runtime_dependency "logger"
@@ -41,8 +41,5 @@ Gem::Specification.new do |spec|
   spec.add_development_dependency "rspec", ["~> 3.3"]
   spec.add_development_dependency "yard", ["~> 0.9.11"]
   spec.add_development_dependency "bundler", [">= 1.0"]
-
-  if Gem.ruby_version >= Gem::Version.new("2.2")
-    spec.add_development_dependency "standard"
-  end
+  spec.add_development_dependency "standard"
 end
