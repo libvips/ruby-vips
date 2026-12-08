@@ -10,6 +10,7 @@
 * trim gem size [corsonknowles]
 * try to catch and warn about ffi startup failures [paulschreiber] 
 * TargetCustom supports extended write methods
+* use `FFI::LibraryPath` to resolve shared library names [lesce]
 
 ## Version 2.3.0 (2025-12-10)
 

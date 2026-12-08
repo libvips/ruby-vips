@@ -10,31 +10,6 @@ require "logger"
 # This module uses FFI to make a simple layer over the glib and gobject
 # libraries.
 
-# Generate a library name for ffi.
-#
-# Platform notes:
-# linux:
-#   Some distros allow "libvips.so", but only if the -dev headers have been
-#   installed. To work everywhere, you must include the ABI number.
-#   Confusingly, the file extension is not at the end. ffi adds the "lib"
-#   prefix.
-# mac:
-#   As linux, but the extension is at the end and is added by ffi.
-# windows:
-#   The ABI number must be included, but with a hyphen. ffi does not add a
-#   "lib" prefix or a ".dll" suffix.
-module FFI
-  def self.library_name(name, abi_number)
-    if Platform.windows?
-      "lib#{name}-#{abi_number}.dll"
-    elsif Platform.mac?
-      "#{name}.#{abi_number}"
-    else
-      "#{name}.so.#{abi_number}"
-    end
-  end
-end
-
 # we can sometimes get dependent libraries from libvips -- either the platform
 # will open dependencies for us automatically, or the libvips binary has been
 # built to includes all main dependencies (common on windows, can happen
@@ -45,7 +20,7 @@ end
 module Vips
   extend FFI::Library
 
-  ffi_lib FFI.library_name("vips", 42)
+  ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
 
   begin
     attach_function :g_malloc, [:size_t], :pointer
@@ -77,9 +52,9 @@ module GLib
   extend FFI::Library
 
   if Vips.unified?
-    ffi_lib FFI.library_name("vips", 42)
+    ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
   else
-    ffi_lib FFI.library_name("glib-2.0", 0)
+    ffi_lib FFI::LibraryPath.new("glib-2.0", abi_number: 0)
   end
 
   attach_function :g_malloc, [:size_t], :pointer
@@ -173,9 +148,9 @@ module GObject
   extend FFI::Library
 
   if Vips.unified?
-    ffi_lib FFI.library_name("vips", 42)
+    ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
   else
-    ffi_lib FFI.library_name("gobject-2.0", 0)
+    ffi_lib FFI::LibraryPath.new("gobject-2.0", abi_number: 0)
   end
 
   # we can't just use ulong, windows has different int sizing rules
