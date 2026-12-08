@@ -6,6 +6,8 @@
 * `Source.new_from_memory` keeps a reference to the memory area [jeremy]
 * release the GVL during `copy_memory` and `write_to_memory` [andrewfader]
 * release the GVL during `Region#fetch` [janko]
+* fix SourceCustom error on EOF [janko]
+* trim gem size [corsonknowles]
 * try to catch and warn about ffi startup failures [paulschreiber] 
 * TargetCustom supports extended write methods
 
