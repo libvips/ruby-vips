@@ -22,20 +22,20 @@ end
 byte_target = File.open ARGV[1], "w+b"
 
 target = Vips::TargetCustom.new
-target.on_write do |chunk| 
+target.on_write do |chunk|
   puts "target: writing #{chunk.length} bytes ..."
-  byte_target.write(chunk) 
+  byte_target.write(chunk)
 end
-target.on_read do |length| 
+target.on_read do |length|
   puts "target: reading #{length} bytes ..."
-  byte_target.read length 
+  byte_target.read length
 end
-target.on_seek do |offset, whence| 
+target.on_seek do |offset, whence|
   puts "target: seeking to #{offset}, #{whence}"
-  byte_target.seek(offset, whence) 
+  byte_target.seek(offset, whence)
   byte_target.tell
 end
-target.on_end do 
+target.on_end do
   puts "target: ending"
   0
 end
