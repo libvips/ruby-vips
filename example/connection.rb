@@ -6,7 +6,7 @@ require "down"
 
 # byte_source = File.open ARGV[0], "rb"
 # eg. https://images.unsplash.com/photo-1491933382434-500287f9b54b
-byte_source = Down::open(ARGV[0])
+byte_source = Down.open(ARGV[0])
 
 source = Vips::SourceCustom.new
 source.on_read do |length|

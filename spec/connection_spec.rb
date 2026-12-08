@@ -163,7 +163,7 @@ RSpec.describe Vips::SourceCustom, version: [8, 9] do
 end
 
 RSpec.describe Vips::TargetCustom, version: [8, 14] do
-  # libvips before 8.14 had a broken on_end, so close ourselves 
+  # libvips before 8.14 had a broken on_end, so close ourselves
   it "can write an image to a custom target with explicit close" do
     filename = timg("x5.png")
     file = File.open filename, "wb"
@@ -188,7 +188,10 @@ RSpec.describe Vips::TargetCustom, version: [8, 14] do
     file = File.open filename, "wb"
     target = Vips::TargetCustom.new
     target.on_write { |chunk| file.write(chunk) }
-    target.on_end { file.close; 0 }
+    target.on_end do
+      file.close
+      0
+    end
 
     image = Vips::Image.new_from_file simg("wagon.jpg")
     image.write_to_target target, ".png"
@@ -212,7 +215,10 @@ RSpec.describe Vips::TargetCustom, version: [8, 14] do
       file.seek(offset, whence)
       file.tell
     end
-    target.on_end { file.close; 0 }
+    target.on_end do
+      file.close
+      0
+    end
 
     image = Vips::Image.new_from_file simg("wagon.jpg")
     image.write_to_target target, ".tif"
