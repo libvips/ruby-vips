@@ -4,8 +4,14 @@ require "vips"
 # gem install down
 require "down"
 
-# byte_source = File.open ARGV[0], "rb"
-# eg. https://images.unsplash.com/photo-1491933382434-500287f9b54b
+if ARGV.count != 3
+  puts "usage: ./connection.rb SOURCE-URL FILENAME FORMAT"
+  puts "eg."
+  puts "\t./connection.rb https://images.unsplash.com/photo-1491933382434-500287f9b54 x .tif"
+  puts "to read the image from the URL and write to file 'x' in TIFF format"
+  exit 1
+end
+
 byte_source = Down.open(ARGV[0])
 
 source = Vips::SourceCustom.new
@@ -37,7 +43,7 @@ target.on_seek do |offset, whence|
 end
 target.on_end do
   puts "target: ending"
-  0
+  byte_target.close
 end
 
 image = Vips::Image.new_from_source source, "", access: :sequential
