@@ -116,7 +116,10 @@ RSpec.describe Vips::SourceCustom, version: [8, 9] do
     file = File.open simg("wagon.jpg"), "rb"
     source = Vips::SourceCustom.new
     source.on_read { |length| file.read length }
-    source.on_seek { |offset, whence| file.seek(offset, whence) }
+    source.on_seek do |offset, whence|
+      file.seek(offset, whence)
+      file.tell
+    end
     image = Vips::Image.new_from_source source, ""
     real = Vips::Image.new_from_file simg("wagon.jpg")
 
@@ -205,7 +208,10 @@ RSpec.describe Vips::TargetCustom, version: [8, 14] do
     target = Vips::TargetCustom.new
     target.on_write { |chunk| file.write(chunk) }
     target.on_read { |length| file.read length }
-    target.on_seek { |offset, whence| file.seek(offset, whence) }
+    target.on_seek do |offset, whence|
+      file.seek(offset, whence)
+      file.tell
+    end
     target.on_end { file.close; 0 }
 
     image = Vips::Image.new_from_file simg("wagon.jpg")

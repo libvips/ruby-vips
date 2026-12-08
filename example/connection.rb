@@ -16,6 +16,7 @@ end
 source.on_seek do |offset, whence|
   puts "source: seeking to #{offset}, #{whence}"
   byte_source.seek(offset, whence)
+  byte_source.tell
 end
 
 byte_target = File.open ARGV[1], "w+b"
@@ -32,6 +33,7 @@ end
 target.on_seek do |offset, whence| 
   puts "target: seeking to #{offset}, #{whence}"
   byte_target.seek(offset, whence) 
+  byte_target.tell
 end
 target.on_end do 
   puts "target: ending"
