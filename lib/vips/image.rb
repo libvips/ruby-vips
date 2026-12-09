@@ -174,14 +174,26 @@ module Vips
     # long time and may not be repeatable.
     #
     # GCing before every write would have a horrible effect on
-    # performance, but ruby2.1 introduced a generational GC which is
-    # fast enough to be able to GC on every write.
+    # performance, so as a compromise we GC every @@gc_interval writes.
     #
-    # Note: this relies on CRuby's GC implementation. Other Ruby
-    # implementations may ignore the full_mark keyword argument.
+    # Ruby 2.1 introduced a generational GC which is fast enough to be
+    # able to GC on every write.
+
+    @@generational_gc = RUBY_ENGINE == "ruby"
+
+    @@gc_interval = 100
+    @@gc_countdown = @@gc_interval
 
     def write_gc
-      GC.start full_mark: false
+      if @@generational_gc
+        GC.start full_mark: false
+      else
+        @@gc_countdown -= 1
+        if @@gc_countdown < 0
+          @@gc_countdown = @@gc_interval
+          GC.start
+        end
+      end
     end
 
     public
