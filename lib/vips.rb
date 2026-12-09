@@ -54,7 +54,8 @@ module GLib
   extend FFI::Library
 
   if Vips.unified?
-    ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
+    abi = FFI::Platform::IS_OPENBSD ? nil : 42
+    ffi_lib FFI::LibraryPath.new("vips", abi_number: abi)
   else
     ffi_lib FFI::LibraryPath.new("glib-2.0", abi_number: 0)
   end
@@ -150,7 +151,8 @@ module GObject
   extend FFI::Library
 
   if Vips.unified?
-    ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
+    abi = FFI::Platform::IS_OPENBSD ? nil : 42
+    ffi_lib FFI::LibraryPath.new("vips", abi_number: abi)
   else
     ffi_lib FFI::LibraryPath.new("gobject-2.0", abi_number: 0)
   end
