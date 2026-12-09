@@ -20,7 +20,13 @@ require "logger"
 module Vips
   extend FFI::Library
 
-  ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
+  # openbsd library version numbering is not very useful, just use "libvips.so"
+  def self.vips_library_path
+    FFI::LibraryPath.new("vips",
+      abi_number: FFI::Platform::IS_OPENBSD ? nil : 42)
+  end
+
+  ffi_lib vips_library_path
 
   begin
     attach_function :g_malloc, [:size_t], :pointer
@@ -52,7 +58,7 @@ module GLib
   extend FFI::Library
 
   if Vips.unified?
-    ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
+    ffi_lib Vips.vips_library_path
   else
     ffi_lib FFI::LibraryPath.new("glib-2.0", abi_number: 0)
   end
@@ -148,7 +154,7 @@ module GObject
   extend FFI::Library
 
   if Vips.unified?
-    ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
+    ffi_lib Vips.vips_library_path
   else
     ffi_lib FFI::LibraryPath.new("gobject-2.0", abi_number: 0)
   end
