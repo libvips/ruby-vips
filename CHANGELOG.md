@@ -10,6 +10,7 @@
 * trim gem size [corsonknowles]
 * try to catch and warn about ffi startup failures [paulschreiber] 
 * TargetCustom supports extended write methods
+* bump required ruby version to 2.5 [kleisauke]
 
 ## Version 2.3.0 (2025-12-10)
 
