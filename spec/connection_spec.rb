@@ -188,10 +188,7 @@ RSpec.describe Vips::TargetCustom, version: [8, 14] do
     file = File.open filename, "wb"
     target = Vips::TargetCustom.new
     target.on_write { |chunk| file.write(chunk) }
-    target.on_end do
-      file.close
-      0
-    end
+    target.on_end { file.close }
 
     image = Vips::Image.new_from_file simg("wagon.jpg")
     image.write_to_target target, ".png"
@@ -215,10 +212,7 @@ RSpec.describe Vips::TargetCustom, version: [8, 14] do
       file.seek(offset, whence)
       file.tell
     end
-    target.on_end do
-      file.close
-      0
-    end
+    target.on_end { file.close }
 
     image = Vips::Image.new_from_file simg("wagon.jpg")
     image.write_to_target target, ".tif"
