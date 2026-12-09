@@ -176,7 +176,7 @@ module Vips
     # GCing before every write would have a horrible effect on
     # performance, so as a compromise we GC every @@gc_interval writes.
     #
-    # Ruby 2.1 introduced a generational GC which is fast enough to be
+    # CRuby has a generational GC which is fast enough to be
     # able to GC on every write.
 
     @@generational_gc = RUBY_ENGINE == "ruby"
