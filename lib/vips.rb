@@ -20,7 +20,9 @@ require "logger"
 module Vips
   extend FFI::Library
 
-  ffi_lib FFI::LibraryPath.new("vips", abi_number: 42)
+  # openbsd library version numbering is not very useful, just use "libvips.so"
+  abi = Platform.is_os("openbsd") ? nil : 42
+  ffi_lib FFI::LibraryPath.new("vips", abi_number: abi)
 
   begin
     attach_function :g_malloc, [:size_t], :pointer
