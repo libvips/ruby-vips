@@ -22,8 +22,8 @@ module Vips
 
   # openbsd library version numbering is not very useful, just use "libvips.so"
   def self.vips_library_path
-    FFI::LibraryPath.new("vips", 
-                         abi_number: FFI::Platform::IS_OPENBSD ? nil : 42)
+    FFI::LibraryPath.new("vips",
+      abi_number: FFI::Platform::IS_OPENBSD ? nil : 42)
   end
 
   ffi_lib vips_library_path
