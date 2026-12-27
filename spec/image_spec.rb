@@ -704,6 +704,20 @@ RSpec.describe Vips::Image do
     expect(array[0][0][0]).to eq(0)
   end
 
+  it "has a working #to_a for complex images" do
+    r = Vips::Image.new_from_array [[1, 2, 3], [4, 5, 6]]
+    i = r + 10
+
+    [:float, :double].each do |format|
+      image = r.cast(format).complexform(i.cast(format))
+
+      expect(image.to_a).to eq([
+        [[1, 11], [2, 12], [3, 13]],
+        [[4, 14], [5, 15], [6, 16]]
+      ])
+    end
+  end
+
   it "supports keyword arguments" do
     image = Vips::Image.black 200, 200, bands: 12
 

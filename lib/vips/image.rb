@@ -1228,6 +1228,8 @@ module Vips
 
     # Convert to an Enumerator. Similar to `#to_a` but lazier.
     #
+    # Pixels of complex images have a real and an imaginary part for each band.
+    #
     # @return [Enumerator] Enumerator of Enumerators of Arrays of Numerics
     def to_enum
       # make the template for unpack
@@ -1249,13 +1251,15 @@ module Vips
       array = write_to_memory.unpack template
 
       # gather bands of a pixel together
-      pixel_array = array.each_slice bands
+      pixel_array = array.each_slice(Image.complex?(format) ? bands * 2 : bands)
 
       # gather pixels of a row together
       pixel_array.each_slice width
     end
 
     # Convert to an Array. This will be slow for large images.
+    #
+    # Pixels of complex images have a real and an imaginary part for each band.
     #
     # @return [Array] Array of Arrays of Arrays of Numerics
     def to_a

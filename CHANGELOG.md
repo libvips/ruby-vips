@@ -13,6 +13,7 @@
 * bump required ruby version to 2.5 [kleisauke]
 * use `FFI::LibraryPath` to resolve shared library names [lesce]
 * fix library version number on openbsd [kleisauke]
+* fix `to_a` and `to_enum` for complex images [vikashagarwal]
 
 ## Version 2.3.0 (2025-12-10)
 
